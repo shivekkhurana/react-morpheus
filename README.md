@@ -1,23 +1,34 @@
 # React Morpheus
 
-A React component for morphing one UI state into another.
+A controlled React component for morphing one UI state into another.
+
+`Morpheus` does not manage its own open state. Keep the `expanded` boolean in
+your app state, render your trigger wherever it belongs, and pass the same
+source content to `collapsedContent` so Morpheus can measure and morph from it.
 
 ```tsx
 import { Morpheus, MorphAnchor } from "react-morpheus";
 
 function Example() {
   const [expanded, setExpanded] = useState(false);
+  const source = (
+    <button type="button" onClick={() => setExpanded(true)}>
+      Open
+    </button>
+  );
 
   return (
-    <Morpheus
-      direction="bottom"
-      anchor={MorphAnchor.TopMiddle}
-      expanded={expanded}
-      onOpen={() => setExpanded(true)}
-      onClose={() => setExpanded(false)}
-      collapsedContent={<button>Open</button>}
-      expandedContent={<div>Expanded content</div>}
-    />
+    <>
+      {source}
+      <Morpheus
+        direction="bottom"
+        anchor={MorphAnchor.TopMiddle}
+        expanded={expanded}
+        onClose={() => setExpanded(false)}
+        collapsedContent={source}
+        expandedContent={<div>Expanded content</div>}
+      />
+    </>
   );
 }
 ```

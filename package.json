@@ -1,7 +1,7 @@
 {
   "name": "react-morpheus",
   "version": "0.1.0",
-  "description": "A React component for morphing one UI state into another.",
+  "description": "A React component for morphing one surface into other.",
   "type": "module",
   "license": "MIT",
   "sideEffects": false,
