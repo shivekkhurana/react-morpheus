@@ -22,10 +22,8 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --clean",
     "check": "tsc --noEmit",
-    "tag": "bun run scripts/tag.ts",
-    "tag:push": "git push origin --tags",
-    "deploy:npm": "bun run build && npm publish --access public",
-    "release:npm": "bun run build && bun run tag && npm publish --access public"
+    "release:minor": "bun run scripts/release.ts minor",
+    "release:major": "bun run scripts/release.ts major"
   },
   "peerDependencies": {
     "framer-motion": "^12.42.2",
