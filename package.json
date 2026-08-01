@@ -1,0 +1,45 @@
+{
+  "name": "react-morpheus",
+  "version": "0.1.0",
+  "description": "A React component for morphing one UI state into another.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --clean",
+    "check": "tsc --noEmit",
+    "tag": "bun run scripts/tag.ts",
+    "tag:push": "git push origin --tags",
+    "deploy:npm": "bun run build && npm publish --access public",
+    "release:npm": "bun run build && bun run tag && npm publish --access public"
+  },
+  "peerDependencies": {
+    "framer-motion": "^12.42.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "framer-motion": "^12.42.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3"
+  }
+}

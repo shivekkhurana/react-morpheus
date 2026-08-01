@@ -1,0 +1,142 @@
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+
+import type {
+  MorphMeasuredSurface,
+  MorphMeasurements,
+  MorphSurfaceSnapshot,
+  PanelSize,
+  PanelVisualStyle,
+} from "./types.js";
+
+const defaultVisualStyle: PanelVisualStyle = {
+  backgroundColor: "transparent",
+  borderRadius: "0px",
+};
+
+function createRAFSchedule(callback: () => void) {
+  let frame: number | null = null;
+
+  const schedule = () => {
+    if (frame !== null) {
+      return;
+    }
+
+    frame = requestAnimationFrame(() => {
+      frame = null;
+      callback();
+    });
+  };
+
+  const cancel = () => {
+    if (frame === null) {
+      return;
+    }
+
+    cancelAnimationFrame(frame);
+    frame = null;
+  };
+
+  return { cancel, schedule };
+}
+
+function getMeasuredElement(element: HTMLDivElement): HTMLElement {
+  return element.firstElementChild instanceof HTMLElement
+    ? element.firstElementChild
+    : element;
+}
+
+function getSurfaceVisualStyle(element: HTMLElement): PanelVisualStyle {
+  const computedStyle = getComputedStyle(element);
+
+  return {
+    backgroundColor: computedStyle.backgroundColor,
+    borderRadius: computedStyle.borderTopLeftRadius,
+  };
+}
+
+function measureSurface(element: HTMLDivElement): MorphSurfaceSnapshot | null {
+  const measuredElement = getMeasuredElement(element);
+  const width = measuredElement.offsetWidth;
+  const height = measuredElement.offsetHeight;
+
+  if (width === 0 || height === 0) {
+    return null;
+  }
+
+  return {
+    size: { width, height },
+    visualStyle: getSurfaceVisualStyle(measuredElement),
+  };
+}
+
+function useMeasuredSize(
+  ref: RefObject<HTMLDivElement | null>,
+  fallbackSize: PanelSize,
+): MorphMeasuredSurface {
+  const [size, setSize] = useState(fallbackSize);
+  const [visualStyle, setVisualStyle] = useState(defaultVisualStyle);
+  const [measured, setMeasured] = useState(false);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+
+    if (!element) {
+      return;
+    }
+
+    const updateSize = () => {
+      const snapshot = measureSurface(element);
+
+      if (!snapshot) {
+        return;
+      }
+
+      setMeasured(true);
+      setSize((current) =>
+        current.width === snapshot.size.width &&
+        current.height === snapshot.size.height
+          ? current
+          : snapshot.size,
+      );
+
+      setVisualStyle((current) =>
+        current.backgroundColor === snapshot.visualStyle.backgroundColor &&
+        current.borderRadius === snapshot.visualStyle.borderRadius
+          ? current
+          : snapshot.visualStyle,
+      );
+    };
+
+    updateSize();
+
+    const scheduledUpdateSize = createRAFSchedule(updateSize);
+    const observer = new ResizeObserver(scheduledUpdateSize.schedule);
+    observer.observe(element);
+
+    if (element.firstElementChild instanceof HTMLElement) {
+      observer.observe(element.firstElementChild);
+    }
+
+    return () => {
+      scheduledUpdateSize.cancel();
+      observer.disconnect();
+    };
+  }, [fallbackSize.height, fallbackSize.width, ref]);
+
+  return { measured, size, visualStyle };
+}
+
+export function useMorphMeasurements(): MorphMeasurements {
+  const collapsedRef = useRef<HTMLDivElement>(null);
+  const expandedRef = useRef<HTMLDivElement>(null);
+  const collapsed = useMeasuredSize(collapsedRef, { width: 1, height: 1 });
+  const expanded = useMeasuredSize(expandedRef, { width: 1, height: 1 });
+
+  return {
+    collapsedRef,
+    expandedRef,
+    collapsed,
+    expanded,
+    ready: collapsed.measured && expanded.measured,
+  };
+}
