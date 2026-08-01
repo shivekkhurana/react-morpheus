@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-type Bump = "minor" | "major";
+type Bump = "patch" | "minor" | "major";
 
 const bump = process.argv[2] as Bump | undefined;
 
-if (bump !== "minor" && bump !== "major") {
-  console.error("Usage: bun run scripts/release.ts <minor|major>");
+if (bump !== "patch" && bump !== "minor" && bump !== "major") {
+  console.error("Usage: bun run scripts/release.ts <patch|minor|major>");
   process.exit(1);
 }
 

@@ -23,7 +23,8 @@
     "build": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --clean",
     "check": "tsc --noEmit",
     "release:minor": "bun run scripts/release.ts minor",
-    "release:major": "bun run scripts/release.ts major"
+    "release:major": "bun run scripts/release.ts major",
+    "release:patch": "bun run scripts/release.ts patch"
   },
   "peerDependencies": {
     "framer-motion": "^12.42.2",
