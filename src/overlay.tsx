@@ -16,14 +16,14 @@ function getOverlayBackgroundColor(color: string, opacity: number) {
 
 export function MorphOverlay({
   expanded,
-  onClose,
+  onCloseIntent,
   color,
   opacity,
   blur,
 }: MorphOverlayProps) {
   return (
     <AnimatePresence>
-      {expanded && onClose ? (
+      {expanded && onCloseIntent ? (
         <motion.button
           type="button"
           aria-label="Close morph"
@@ -43,7 +43,7 @@ export function MorphOverlay({
             backgroundColor: getOverlayBackgroundColor(color, opacity),
             WebkitBackdropFilter: `blur(${blur}px)`,
           }}
-          onClick={onClose}
+          onClick={onCloseIntent}
         />
       ) : null}
     </AnimatePresence>

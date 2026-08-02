@@ -83,8 +83,8 @@ export type MorphProps = {
   direction: MorphDirection;
   anchor?: MorphAnchor | undefined;
   expanded: boolean;
-  onOpen?: (() => void) | undefined;
-  onClose?: (() => void) | undefined;
+  onCloseIntent?: (() => void) | undefined;
+  afterClose?: (() => void) | undefined;
   collapsedContent: ReactNode;
   expandedContent: ReactNode;
   className?: string;
@@ -96,7 +96,7 @@ export type MorphProps = {
 
 export type MorphOverlayProps = {
   expanded: boolean;
-  onClose?: (() => void) | undefined;
+  onCloseIntent?: (() => void) | undefined;
   color: string;
   opacity: number;
   blur: number;
@@ -136,7 +136,6 @@ export type MorphContentLayersProps = {
   sourceOpacityTransition: Transition;
   targetTransition: Transition;
   targetOpacityTransition: Transition;
-  onOpen?: (() => void) | undefined;
 };
 
 export type MorphLayerInteractivityProps = {

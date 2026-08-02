@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useMorphMeasurements } from "./measurement.js";
 import {
@@ -93,7 +93,6 @@ function MorphContentLayers({
   sourceOpacityTransition,
   targetTransition,
   targetOpacityTransition,
-  onOpen,
 }: MorphContentLayersProps) {
   return (
     <>
@@ -111,7 +110,6 @@ function MorphContentLayers({
           ...sourceTransition,
           opacity: sourceOpacityTransition,
         }}
-        onClick={expanded ? undefined : onOpen}
         style={{
           width: collapsedLayerSize.width,
           height: collapsedLayerSize.height,
@@ -153,8 +151,8 @@ export function Morpheus({
   direction,
   anchor,
   expanded,
-  onOpen,
-  onClose,
+  onCloseIntent,
+  afterClose,
   collapsedContent,
   expandedContent,
   className = "relative inline-block align-top",
@@ -166,6 +164,7 @@ export function Morpheus({
   const measurements = useMorphMeasurements();
   const [animationEnabled, setAnimationEnabled] = useState(false);
   const [shellOverflowVisible, setShellOverflowVisible] = useState(false);
+  const hasOpenedRef = useRef(expanded);
 
   useEffect(() => {
     if (!measurements.ready) {
@@ -176,6 +175,22 @@ export function Morpheus({
 
     return () => cancelAnimationFrame(frame);
   }, [measurements.ready]);
+
+  useEffect(() => {
+    if (!expanded || !onCloseIntent) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.repeat) {
+        onCloseIntent();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [expanded, onCloseIntent]);
 
   const motionState = getMorphMotionState({
     expanded,
@@ -193,7 +208,7 @@ export function Morpheus({
     <>
       <MorphOverlay
         expanded={expanded}
-        onClose={onClose}
+        onCloseIntent={onCloseIntent}
         color={overlayColor}
         opacity={overlayOpacity}
         blur={overlayBlur}
@@ -207,9 +222,7 @@ export function Morpheus({
         />
         <div className="relative mx-auto block w-fit align-top">
           {shouldRenderStaticSource ? (
-            <div className="inline-block align-top" onClick={onOpen}>
-              {collapsedContent}
-            </div>
+            <div className="inline-block align-top">{collapsedContent}</div>
           ) : (
             <>
               <div
@@ -229,7 +242,14 @@ export function Morpheus({
                 spring={motionState.activeSpring}
                 onMorphComplete={() => {
                   if (expanded) {
+                    hasOpenedRef.current = true;
                     setShellOverflowVisible(true);
+                    return;
+                  }
+
+                  if (hasOpenedRef.current) {
+                    hasOpenedRef.current = false;
+                    afterClose?.();
                   }
                 }}
                 onMorphStart={() => setShellOverflowVisible(false)}
@@ -251,7 +271,6 @@ export function Morpheus({
                   sourceOpacityTransition={motionState.sourceOpacityTransition}
                   targetTransition={motionState.targetTransition}
                   targetOpacityTransition={motionState.targetOpacityTransition}
-                  onOpen={onOpen}
                 />
               </MorphShell>
             </>

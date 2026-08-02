@@ -1,0 +1,2394 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>React Morpheus Direct Dist Examples</title>
+    <link rel="stylesheet" href="./dist/style.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: rgba(255, 255, 255, 0.9);
+        background: #0c0f14;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 240px),
+          #0c0f14;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .page {
+        width: min(1440px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .page-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.1;
+      }
+
+      .page-subtitle,
+      .section-subtitle,
+      .demo-subtitle,
+      .muted {
+        color: rgba(255, 255, 255, 0.58);
+      }
+
+      .page-subtitle {
+        max-width: 760px;
+        margin: 8px 0 0;
+        line-height: 1.55;
+      }
+
+      .data-pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .data-pill {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 6px;
+        padding: 4px 7px;
+        color: rgba(255, 255, 255, 0.64);
+        font-size: 11px;
+        line-height: 1;
+      }
+
+      .section {
+        margin-top: 40px;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .section-subtitle {
+        max-width: 820px;
+        margin: 6px 0 0;
+        line-height: 1.55;
+      }
+
+      .matrix-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .wide-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .demo-card {
+        min-width: 0;
+      }
+
+      .demo-heading {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .demo-title {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.25;
+      }
+
+      .demo-subtitle {
+        min-height: 40px;
+        margin: 5px 0 0;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .demo-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 176px;
+        margin-top: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.025);
+        padding: 56px 48px;
+      }
+
+      .demo-stage.tall {
+        min-height: 512px;
+        align-items: end;
+        padding: 40px 16px;
+      }
+
+      .demo-stage.responsive-stage {
+        display: block;
+        min-height: 608px;
+        padding: 40px 12px;
+      }
+
+      .responsive-inner {
+        display: flex;
+        align-items: start;
+        justify-content: center;
+        min-height: 512px;
+        max-width: 960px;
+        margin: 0 auto;
+        padding-top: 64px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 0 12px;
+        background: rgba(255, 255, 255, 0.065);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      }
+
+      .button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .button.link {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+        color: #a5f3fc;
+      }
+
+      .button.icon {
+        width: 36px;
+        padding: 0;
+      }
+
+      .frame {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        background: #121821;
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.3),
+          0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      }
+
+      .panel {
+        width: 208px;
+        padding: 12px;
+      }
+
+      .panel.compact {
+        width: 160px;
+      }
+
+      .panel.default-size {
+        width: 224px;
+      }
+
+      .panel.wide {
+        width: 288px;
+        padding: 16px;
+      }
+
+      .panel.tall-target {
+        min-height: 256px;
+        width: 224px;
+        padding: 16px;
+      }
+
+      .panel.metric,
+      .panel.profile {
+        width: 256px;
+        padding: 16px;
+      }
+
+      .panel.command {
+        width: 288px;
+        padding: 8px;
+      }
+
+      .panel.settings {
+        width: 320px;
+        padding: 16px;
+      }
+
+      .panel.workspace {
+        width: 320px;
+      }
+
+      .panel.nested-list {
+        width: min(304px, calc(100vw - 72px));
+      }
+
+      .panel.reports,
+      .panel.wizard,
+      .panel.submenu {
+        width: min(384px, calc(100vw - 48px));
+      }
+
+      .panel.responsive {
+        width: 288px;
+      }
+
+      .panel-title {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .panel-title.large {
+        font-size: 16px;
+      }
+
+      .panel-copy {
+        margin: 4px 0 0;
+        color: rgba(255, 255, 255, 0.54);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .start-row {
+        display: flex;
+        align-items: start;
+        gap: 12px;
+      }
+
+      .icon-box {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: rgba(103, 232, 249, 0.12);
+        color: #cffafe;
+        font-size: 14px;
+        font-weight: 750;
+      }
+
+      .svg-icon {
+        display: block;
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+
+      .inline-icon {
+        display: inline-grid;
+        place-items: center;
+      }
+
+      .inline-icon .svg-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .avatar {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: rgba(253, 164, 175, 0.2);
+        color: #ffe4e6;
+        font-size: 14px;
+        font-weight: 750;
+      }
+
+      .badge {
+        border-radius: 6px;
+        padding: 4px 8px;
+        background: rgba(110, 231, 183, 0.14);
+        color: #bbf7d0;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .mini-grid,
+      .metric-grid {
+        display: grid;
+        gap: 8px;
+      }
+
+      .mini-grid {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 12px;
+      }
+
+      .metric-grid {
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 16px;
+      }
+
+      .mini-block {
+        height: 40px;
+        border-radius: 7px;
+      }
+
+      .mini-block.cyan,
+      .metric-tile.cyan {
+        background: rgba(103, 232, 249, 0.2);
+      }
+
+      .mini-block.emerald,
+      .metric-tile.emerald {
+        background: rgba(110, 231, 183, 0.18);
+      }
+
+      .mini-block.rose,
+      .metric-tile.rose {
+        background: rgba(253, 164, 175, 0.18);
+      }
+
+      .metric-tile {
+        border-radius: 8px;
+        padding: 12px;
+      }
+
+      .metric-label {
+        margin: 0;
+        color: rgba(255, 255, 255, 0.48);
+        font-size: 12px;
+      }
+
+      .metric-value {
+        margin: 4px 0 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 20px;
+        font-weight: 750;
+      }
+
+      .chart-bars {
+        display: flex;
+        align-items: end;
+        gap: 6px;
+        margin-top: 12px;
+      }
+
+      .chart-bar {
+        width: 100%;
+        border-radius: 3px;
+        background: rgba(103, 232, 249, 0.25);
+      }
+
+      .command-button,
+      .menu-button,
+      .task-button,
+      .tab-button {
+        border: 0;
+        color: inherit;
+      }
+
+      .command-button,
+      .task-button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 36px;
+        border-radius: 7px;
+        padding: 0 8px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .command-button:hover,
+      .task-button:hover,
+      .menu-button:hover,
+      .tab-button:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .settings-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        margin-top: 12px;
+        padding-top: 12px;
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 14px;
+      }
+
+      .dynamic-nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 4px;
+      }
+
+      .dynamic-nav button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        border: 0;
+        border-radius: 8px;
+        padding: 0 12px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.64);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .menu-list {
+        display: grid;
+        gap: 6px;
+        margin-top: 14px;
+      }
+
+      .menu-button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        width: 100%;
+        border-radius: 8px;
+        padding: 8px;
+        background: transparent;
+        font-weight: 600;
+        text-align: left;
+      }
+
+      .menu-icon {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: rgba(103, 232, 249, 0.12);
+        color: #cffafe;
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .truncate {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .step-dots {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+
+      .step-dot {
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .step-dot.active {
+        background: rgba(165, 243, 252, 0.8);
+      }
+
+      .step-dot.success {
+        background: rgba(110, 231, 183, 0.9);
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 16px;
+        margin-top: 20px;
+      }
+
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+
+      .field label {
+        color: rgba(255, 255, 255, 0.66);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .field input {
+        height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 0 10px;
+        background: rgba(255, 255, 255, 0.045);
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .center-stack {
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        text-align: center;
+      }
+
+      .spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgba(103, 232, 249, 0.24);
+        border-top-color: #cffafe;
+        border-radius: 999px;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .responsive-source {
+        display: grid;
+        width: 256px;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.06);
+        color: inherit;
+        text-align: left;
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      }
+
+      .responsive-source .wide-only,
+      .responsive-source .large-only {
+        display: none;
+      }
+
+      .responsive-menu-grid {
+        display: grid;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .bottom-tabs {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 56px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.065);
+        padding: 0 8px;
+      }
+
+      .tab-button {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.5);
+        font-weight: 600;
+      }
+
+      .tab-button.active {
+        background: rgba(255, 255, 255, 0.105);
+        color: #cffafe;
+      }
+
+      .anchor-meta {
+        display: grid;
+        gap: 6px;
+        flex-shrink: 0;
+        color: rgba(255, 255, 255, 0.62);
+        font-size: 11px;
+        text-align: right;
+      }
+
+      @media (min-width: 640px) {
+        .responsive-source {
+          width: 100%;
+          grid-template-columns: auto 1fr auto auto;
+          padding: 8px 16px;
+        }
+
+        .responsive-source .wide-only {
+          display: block;
+        }
+
+        .panel.responsive {
+          width: 100%;
+          padding: 16px;
+        }
+
+        .responsive-header {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          align-items: start;
+          gap: 12px;
+        }
+
+        .responsive-metrics {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .responsive-source .large-only {
+          display: inline-flex;
+        }
+
+        .responsive-menu-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 520px) {
+        .wide-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .demo-stage {
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.2.7",
+          "react/jsx-runtime": "https://esm.sh/react@19.2.7/jsx-runtime",
+          "react-dom": "https://esm.sh/react-dom@19.2.7",
+          "react-dom/client": "https://esm.sh/react-dom@19.2.7/client",
+          "framer-motion": "https://esm.sh/framer-motion@12.42.2?external=react,react-dom"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="page">
+      <div id="root"></div>
+    </main>
+
+    <script type="module">
+      import React, { useEffect, useState } from "react";
+      import { createRoot } from "react-dom/client";
+      import {
+        Morpheus,
+        MorphAnchor,
+        morphSpringPresets,
+      } from "./dist/index.js";
+
+      const h = React.createElement;
+
+      const defaultSpring = "balanced";
+      const defaultDirection = "bottom";
+      const defaultAnchor = MorphAnchor.TopMiddle;
+
+      const triggerIconByDirection = {
+        top: "chevron-up",
+        right: "chevron-right",
+        bottom: "chevron-down",
+        left: "chevron-left",
+      };
+
+      const workspaceMetrics = [
+        ["Orders", "128"],
+        ["Tasks", "14"],
+        ["Alerts", "3"],
+      ];
+
+      const workspaceTasks = [
+        "Review fulfilment queue",
+        "Assign late invoices",
+      ];
+
+      const dynamicNavItems = [
+        { icon: "dashboard", label: "Workspace", menu: "workspace" },
+        { icon: "chart", label: "Reports", menu: "reports" },
+      ];
+
+      const reportMenuItems = [
+        {
+          icon: "credit-card",
+          label: "Billing Health",
+          meta: "Stripe, Autumn, revenue",
+        },
+        {
+          icon: "users",
+          label: "Team Activity",
+          meta: "Seats, passkeys, sessions",
+        },
+        {
+          icon: "bell",
+          label: "Exception Watch",
+          meta: "Failed jobs and alerts",
+        },
+      ];
+
+      const responsiveMetrics = [
+        ["Orders", "128", "cyan"],
+        ["Tasks", "14", "emerald"],
+        ["Alerts", "3", "rose"],
+      ];
+
+      const responsiveMenuItems = [
+        {
+          icon: "credit-card",
+          label: "Invoice queue",
+          meta: "7 approvals pending",
+        },
+        {
+          icon: "users",
+          label: "Team capacity",
+          meta: "4 members available",
+        },
+      ];
+
+      const nestedTabs = [
+        { icon: "dashboard", id: "home", label: "Home" },
+        { icon: "search", id: "search", label: "Search" },
+        { icon: "bell", id: "alerts", label: "Alerts" },
+        { icon: "settings", id: "settings", label: "Settings" },
+      ];
+
+      const nestedMenuItems = [
+        {
+          detail: "Revenue, users, and current run state.",
+          icon: "chart",
+          id: "overview",
+          label: "Overview",
+          status: "3 signals",
+        },
+        {
+          detail: "Queued tasks grouped by owner.",
+          icon: "users",
+          id: "pipeline",
+          label: "Pipeline",
+          status: "8 tasks",
+        },
+        {
+          detail: "Passkeys, sessions, and policy checks.",
+          icon: "credit-card",
+          id: "security",
+          label: "Security",
+          status: "2 reviews",
+        },
+      ];
+
+      const nestedSubMenuRows = {
+        overview: ["MRR delta", "Trial conversion", "Daily active teams"],
+        pipeline: ["Assign onboarding", "Review exports", "Escalate blockers"],
+        security: ["Rotate API key", "Review device trust", "Audit sign-ins"],
+      };
+
+      const nestedLevelOneAnchorExamples = [
+        {
+          description: "Outer tab bar should pin the menu to its top-left corner.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.LeftTop,
+          title: "Left Top",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its top edge center.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.TopMiddle,
+          title: "Top Middle",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its top-right corner.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.RightTop,
+          title: "Right Top",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its left edge center.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.LeftMiddle,
+          title: "Left Middle",
+        },
+        {
+          description: "Outer tab bar should keep both surfaces centered.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.MiddleMiddle,
+          title: "Middle Middle",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its right edge center.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.RightMiddle,
+          title: "Right Middle",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its lower-left corner.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.LeftBottom,
+          title: "Left Bottom",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its bottom edge center.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Bottom Middle",
+        },
+        {
+          description: "Outer tab bar should pin the menu to its lower-right corner.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.RightBottom,
+          title: "Right Bottom",
+        },
+      ];
+
+      const nestedLevelTwoAnchorExamples = [
+        {
+          description: "Nested submenu stays pinned to the top center of the list.",
+          innerAnchor: MorphAnchor.TopMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Top Middle",
+        },
+        {
+          description: "Nested submenu keeps the list's top-left corner fixed.",
+          innerAnchor: MorphAnchor.LeftTop,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Left Top",
+        },
+        {
+          description: "Nested submenu grows from the list's top-right corner.",
+          innerAnchor: MorphAnchor.RightTop,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Right Top",
+        },
+        {
+          description: "Nested submenu keeps the list's left edge center fixed.",
+          innerAnchor: MorphAnchor.LeftMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Left Middle",
+        },
+        {
+          description: "Nested submenu expands around the list center.",
+          innerAnchor: MorphAnchor.MiddleMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Middle Middle",
+        },
+        {
+          description: "Nested submenu keeps the list's right edge center fixed.",
+          innerAnchor: MorphAnchor.RightMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Right Middle",
+        },
+        {
+          description: "Nested submenu grows from the list's lower-left corner.",
+          innerAnchor: MorphAnchor.LeftBottom,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Left Bottom",
+        },
+        {
+          description: "Nested submenu stays pinned to the list's bottom edge center.",
+          innerAnchor: MorphAnchor.BottomMiddle,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Bottom Middle",
+        },
+        {
+          description: "Nested submenu grows from the list's lower-right corner.",
+          innerAnchor: MorphAnchor.RightBottom,
+          outerAnchor: MorphAnchor.BottomMiddle,
+          title: "Right Bottom",
+        },
+      ];
+
+      const nestedAnchorExampleGroups = [
+        {
+          description:
+            "The outer morph changes anchor while the nested submenu keeps Top Middle.",
+          examples: nestedLevelOneAnchorExamples,
+          title: "Level 1 Anchors",
+        },
+        {
+          description:
+            "The outer morph stays Bottom Middle while the inner submenu changes anchor.",
+          examples: nestedLevelTwoAnchorExamples,
+          title: "Level 2 Anchors",
+        },
+      ];
+
+      const morphPossibilityGroups = [
+        {
+          title: "Animation Directions",
+          subtitle: "Every direction using Morpheus' default anchor for that side.",
+          possibilities: [
+            {
+              direction: "top",
+              spring: defaultSpring,
+              title: "Top",
+              subtitle: "Opens upward from the collapsed control.",
+            },
+            {
+              direction: "right",
+              spring: defaultSpring,
+              title: "Right",
+              subtitle: "Opens toward the inline end of the control.",
+            },
+            {
+              direction: "bottom",
+              spring: defaultSpring,
+              title: "Bottom",
+              subtitle: "Opens below the collapsed control.",
+            },
+            {
+              direction: "left",
+              spring: defaultSpring,
+              title: "Left",
+              subtitle: "Opens toward the inline start of the control.",
+            },
+          ],
+        },
+        {
+          title: "Source Controls",
+          subtitle:
+            "Different collapsed trigger controls morphing into the same panel.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              sourceVariant: "link",
+              spring: defaultSpring,
+              title: "Link Button",
+              subtitle: "Uses the link button treatment as the collapsed source.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              sourceVariant: "icon",
+              spring: defaultSpring,
+              title: "Icon Button",
+              subtitle: "Uses an icon-only control as the collapsed source.",
+            },
+          ],
+        },
+        {
+          title: "Anchor Points",
+          subtitle: "Every explicit hinge point available to the panel.",
+          possibilities: [
+            {
+              anchor: MorphAnchor.LeftTop,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Left Top",
+              subtitle: "Pins the expanded surface to the left-top corner.",
+            },
+            {
+              anchor: MorphAnchor.TopMiddle,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Top Middle",
+              subtitle: "Pins the expanded surface to the top edge center.",
+            },
+            {
+              anchor: MorphAnchor.RightTop,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Right Top",
+              subtitle: "Pins the expanded surface to the right-top corner.",
+            },
+            {
+              anchor: MorphAnchor.LeftMiddle,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Left Middle",
+              subtitle: "Pins the expanded surface to the left edge center.",
+            },
+            {
+              anchor: MorphAnchor.MiddleMiddle,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Middle Middle",
+              subtitle: "Pins the expanded surface to the center point.",
+            },
+            {
+              anchor: MorphAnchor.RightMiddle,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Right Middle",
+              subtitle: "Pins the expanded surface to the right edge center.",
+            },
+            {
+              anchor: MorphAnchor.LeftBottom,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Left Bottom",
+              subtitle: "Pins the expanded surface to the left-bottom corner.",
+            },
+            {
+              anchor: MorphAnchor.BottomMiddle,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Bottom Middle",
+              subtitle: "Pins the expanded surface to the bottom edge center.",
+            },
+            {
+              anchor: MorphAnchor.RightBottom,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              title: "Right Bottom",
+              subtitle: "Pins the expanded surface to the lower-right corner.",
+            },
+          ],
+        },
+        {
+          title: "Spring Presets",
+          subtitle: "Every bundled motion feel using the same direction and anchor.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: "balanced",
+              title: "Balanced",
+              subtitle: "Default response for most interface surfaces.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: "snappy",
+              title: "Snappy",
+              subtitle: "Higher stiffness for quick, crisp transitions.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: "smooth",
+              title: "Smooth",
+              subtitle: "Softer movement with measured damping.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: "wobbly",
+              title: "Wobbly",
+              subtitle: "Lower damping to expose spring overshoot.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: "heavy",
+              title: "Heavy",
+              subtitle: "More mass for a slower weighted expansion.",
+            },
+          ],
+        },
+        {
+          title: "Target Sizes",
+          subtitle: "Different expanded surface sizes from the same compact trigger.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              targetClassName: "compact",
+              title: "Compact",
+              subtitle: "Small target content for lightweight controls.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              targetClassName: "default-size",
+              title: "Default",
+              subtitle: "Standard target content size.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              targetClassName: "wide",
+              title: "Wide",
+              subtitle: "Wider target content for denser horizontal layouts.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              targetClassName: "tall-target",
+              title: "Tall",
+              subtitle: "Taller target content for stacked details.",
+            },
+          ],
+        },
+        {
+          title: "Target Components",
+          subtitle:
+            "Different expanded component structures from the same compact trigger.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              subtitle: "A compact metric card with chart-like content.",
+              targetClassName: "metric",
+              targetVariant: "chart",
+              title: "Metric Card",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              subtitle: "A command palette style target with stacked actions.",
+              targetClassName: "command",
+              targetVariant: "command",
+              title: "Command List",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              subtitle: "A profile summary with identity and status content.",
+              targetClassName: "profile",
+              targetVariant: "profile",
+              title: "Profile Panel",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              spring: defaultSpring,
+              subtitle: "A settings panel with controls and separated rows.",
+              targetClassName: "settings",
+              targetVariant: "settings",
+              title: "Settings Panel",
+            },
+          ],
+        },
+        {
+          title: "Overlay Colors",
+          subtitle: "Different backdrop colors using the default opacity and blur.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayColor: "#020617",
+              spring: defaultSpring,
+              title: "Slate",
+              subtitle: "Neutral dark backdrop.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayColor: "#082f49",
+              spring: defaultSpring,
+              title: "Blue",
+              subtitle: "Cool blue backdrop.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayColor: "#064e3b",
+              spring: defaultSpring,
+              title: "Emerald",
+              subtitle: "Green tinted backdrop.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayColor: "#4c0519",
+              spring: defaultSpring,
+              title: "Rose",
+              subtitle: "Warm red backdrop.",
+            },
+          ],
+        },
+        {
+          title: "Overlay Opacity",
+          subtitle:
+            "Different backdrop opacity levels using the default color and blur.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayOpacity: 0.18,
+              spring: defaultSpring,
+              title: "Opacity 18%",
+              subtitle: "Light dimming for low interruption.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayOpacity: 0.36,
+              spring: defaultSpring,
+              title: "Opacity 36%",
+              subtitle: "Moderate dimming for contextual panels.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayOpacity: 0.54,
+              spring: defaultSpring,
+              title: "Opacity 54%",
+              subtitle: "Default modal-like focus treatment.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayOpacity: 0.72,
+              spring: defaultSpring,
+              title: "Opacity 72%",
+              subtitle: "Dense dimming for high-priority surfaces.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayOpacity: 1,
+              spring: defaultSpring,
+              title: "Opacity 100%",
+              subtitle: "Fully opaque backdrop for complete isolation.",
+            },
+          ],
+        },
+        {
+          title: "Overlay Blur",
+          subtitle:
+            "Different backdrop blur strengths using the default color and opacity.",
+          possibilities: [
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayBlur: 0,
+              spring: defaultSpring,
+              title: "Blur 0px",
+              subtitle: "No backdrop blur.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayBlur: 4,
+              spring: defaultSpring,
+              title: "Blur 4px",
+              subtitle: "Subtle backdrop separation.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayBlur: 8,
+              spring: defaultSpring,
+              title: "Blur 8px",
+              subtitle: "Default blurred overlay treatment.",
+            },
+            {
+              anchor: defaultAnchor,
+              direction: defaultDirection,
+              overlayBlur: 16,
+              spring: defaultSpring,
+              title: "Blur 16px",
+              subtitle: "Strong blur for deeper focus.",
+            },
+          ],
+        },
+      ];
+
+      function cx(...classes) {
+        return classes.filter(Boolean).join(" ");
+      }
+
+      const svgPathByIcon = {
+        bell: [
+          "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9",
+          "M13.73 21a2 2 0 0 1-3.46 0",
+        ],
+        chart: [
+          "M3 3v18h18",
+          "M7 16V9",
+          "M12 16V5",
+          "M17 16v-4",
+        ],
+        "check-circle": [
+          "M22 11.08V12a10 10 0 1 1-5.93-9.14",
+          "M22 4 12 14.01l-3-3",
+        ],
+        "chevron-down": ["M6 9l6 6 6-6"],
+        "chevron-left": ["M15 18l-6-6 6-6"],
+        "chevron-right": ["M9 18l6-6-6-6"],
+        "chevron-up": ["M18 15l-6-6-6 6"],
+        "credit-card": [
+          "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z",
+          "M3 10h18",
+          "M7 15h3",
+        ],
+        dashboard: [
+          "M3 13h8V3H3v10z",
+          "M13 21h8V11h-8v10z",
+          "M13 3v6h8V3h-8z",
+          "M3 21h8v-6H3v6z",
+        ],
+        search: ["M21 21l-4.35-4.35", "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"],
+        settings: [
+          "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+          "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.65 1.65 0 0 0 15 19.4a1.65 1.65 0 0 0-1 .6 1.65 1.65 0 0 0-.38 1.07V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-.6-1 1.65 1.65 0 0 0-1.07-.38H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6c.37 0 .72-.12 1-.34.3-.24.48-.62.48-1V3a2 2 0 1 1 4 0v.09c0 .38.18.76.48 1 .28.22.63.34 1 .34.68 0 1.1-.28 1.39-.58l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c0 .37.12.72.34 1 .24.3.62.48 1 .48H21a2 2 0 1 1 0 4h-.09c-.38 0-.76.18-1 .48-.22.28-.34.63-.34 1z",
+        ],
+        "user-plus": [
+          "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+          "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+          "M19 8v6",
+          "M22 11h-6",
+        ],
+        users: [
+          "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2",
+          "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+          "M23 21v-2a4 4 0 0 0-3-3.87",
+          "M16 3.13a4 4 0 0 1 0 7.75",
+        ],
+      };
+
+      function SvgIcon({ name }) {
+        const paths = svgPathByIcon[name];
+
+        if (!paths) {
+          return h("span", null, name);
+        }
+
+        return h(
+          "svg",
+          {
+            className: "svg-icon",
+            viewBox: "0 0 24 24",
+            "aria-hidden": "true",
+          },
+          paths.map((d) => h("path", { d, key: d })),
+        );
+      }
+
+      function icon(label, className = "icon-box") {
+        return h(
+          "span",
+          { className, "aria-hidden": "true" },
+          h(SvgIcon, { name: label }),
+        );
+      }
+
+      function pill(label) {
+        return h("span", { className: "data-pill", key: label }, label);
+      }
+
+      function Button({
+        children,
+        className,
+        label,
+        onClick,
+        style,
+        type = "button",
+        variant,
+      }) {
+        return h(
+          "button",
+          {
+            type,
+            className: cx("button", variant, className),
+            onClick,
+            style,
+            "aria-label": label,
+          },
+          children,
+        );
+      }
+
+      function Section({ children, subtitle, title }) {
+        return h(
+          "section",
+          { className: "section" },
+          h("h2", { className: "section-title" }, title),
+          h("p", { className: "section-subtitle" }, subtitle),
+          children,
+        );
+      }
+
+      function DemoShell({ children, meta, subtitle, title }) {
+        return h(
+          "section",
+          { className: "demo-card" },
+          h(
+            "div",
+            { className: "demo-heading" },
+            h(
+              "div",
+              null,
+              h("h3", { className: "demo-title" }, title),
+              h("p", { className: "demo-subtitle" }, subtitle),
+            ),
+            meta ? h("div", { className: "anchor-meta" }, meta.map(pill)) : null,
+          ),
+          children,
+        );
+      }
+
+      function MorpheusExpandedContent({ overlayLabels, possibility }) {
+        const panelClass = cx("frame panel", possibility.targetClassName);
+
+        if (possibility.targetVariant === "chart") {
+          return h(
+            "section",
+            { className: panelClass },
+            h("p", { className: "panel-title" }, "Revenue Momentum"),
+            h(
+              "div",
+              { className: "chart-bars" },
+              [34, 48, 42, 68, 58, 84, 74].map((height) =>
+                h("div", {
+                  className: "chart-bar",
+                  key: height,
+                  style: { height },
+                }),
+              ),
+            ),
+            h(
+              "div",
+              { className: "row", style: { marginTop: 12 } },
+              h("span", { style: { fontSize: 24, fontWeight: 750 } }, "$48.2k"),
+              h("span", { style: { color: "#6ee7b7", fontSize: 12 } }, "+12.8%"),
+            ),
+          );
+        }
+
+        if (possibility.targetVariant === "command") {
+          return h(
+            "section",
+            { className: panelClass },
+            ["Create Invoice", "Invite Member", "Export Report", "Open Audit"].map(
+              (action) =>
+                h(
+                  "button",
+                  { className: "command-button", key: action, type: "button" },
+                  h("span", null, action),
+                  icon("chevron-right", "inline-icon"),
+                ),
+            ),
+          );
+        }
+
+        if (possibility.targetVariant === "profile") {
+          return h(
+            "section",
+            { className: panelClass },
+            h(
+              "div",
+              { className: "start-row" },
+              h("div", { className: "avatar" }, "LS"),
+              h(
+                "div",
+                null,
+                h("p", { className: "panel-title" }, "Loshmi Studio"),
+                h("p", { className: "panel-copy" }, "Active workspace"),
+              ),
+            ),
+            h(
+              "div",
+              { className: "metric-grid", style: { gridTemplateColumns: "1fr 1fr" } },
+              h(
+                "div",
+                { className: "metric-tile" },
+                h("p", { className: "metric-label" }, "Seats"),
+                h("p", { className: "metric-value" }, "18"),
+              ),
+              h(
+                "div",
+                { className: "metric-tile" },
+                h("p", { className: "metric-label" }, "Status"),
+                h(
+                  "p",
+                  { className: "metric-value", style: { color: "#6ee7b7" } },
+                  "Synced",
+                ),
+              ),
+            ),
+          );
+        }
+
+        if (possibility.targetVariant === "settings") {
+          return h(
+            "section",
+            { className: panelClass },
+            h("p", { className: "panel-title" }, "Panel Settings"),
+            [
+              ["Auto save", "On"],
+              ["Notifications", "Muted"],
+              ["Theme sync", "System"],
+            ].map(([label, value]) =>
+              h(
+                "div",
+                { className: "settings-row", key: label },
+                h("span", null, label),
+                h("strong", { style: { color: "rgba(255,255,255,.88)" } }, value),
+              ),
+            ),
+          );
+        }
+
+        return h(
+          "section",
+          { className: panelClass },
+          h(
+            "div",
+            { className: "row" },
+            h(
+              "div",
+              null,
+              h("p", { className: "panel-title" }, possibility.title),
+              h(
+                "p",
+                { className: "panel-copy" },
+                `${possibility.direction}${possibility.anchor ? ` / ${possibility.anchor}` : ""}`,
+              ),
+            ),
+            h("span", { className: "data-pill" }, possibility.spring),
+          ),
+          h(
+            "div",
+            { className: "mini-grid" },
+            h("div", { className: "mini-block cyan" }),
+            h("div", { className: "mini-block emerald" }),
+            h("div", { className: "mini-block rose" }),
+          ),
+          overlayLabels.length
+            ? h("div", { className: "data-pill-row", style: { marginTop: 12 } }, overlayLabels.map(pill))
+            : null,
+        );
+      }
+
+      function MorpheusCollapsedContent({ possibility, onOpen }) {
+        const TriggerIcon = triggerIconByDirection[possibility.direction];
+
+        if (possibility.sourceVariant === "link") {
+          return h(
+            Button,
+            { onClick: onOpen, variant: "link" },
+            possibility.title,
+            icon(TriggerIcon, "inline-icon"),
+          );
+        }
+
+        if (possibility.sourceVariant === "icon") {
+          return h(
+            Button,
+            { className: "icon", label: possibility.title, onClick: onOpen },
+            icon("settings", "inline-icon"),
+          );
+        }
+
+        return h(
+          Button,
+          { onClick: onOpen },
+          possibility.title,
+          icon(TriggerIcon, "inline-icon"),
+        );
+      }
+
+      function MorpheusPossibilityDemo({ possibility }) {
+        const [expanded, setExpanded] = useState(false);
+        const overlayLabels = [
+          possibility.overlayColor,
+          possibility.overlayOpacity !== undefined
+            ? `${possibility.overlayOpacity}`
+            : undefined,
+          possibility.overlayBlur !== undefined
+            ? `${possibility.overlayBlur}px`
+            : undefined,
+        ].filter(Boolean);
+
+        return h(
+          DemoShell,
+          {
+            title: possibility.title,
+            subtitle: possibility.subtitle,
+            meta: overlayLabels.length ? overlayLabels : null,
+          },
+          h(
+            "div",
+            { className: "demo-stage" },
+            h(Morpheus, {
+              anchor: possibility.anchor,
+              direction: possibility.direction,
+              expanded,
+              onCloseIntent: () => setExpanded(false),
+              overlayBlur: possibility.overlayBlur,
+              overlayColor: possibility.overlayColor,
+              overlayOpacity: possibility.overlayOpacity,
+              spring: morphSpringPresets[possibility.spring],
+              collapsedContent: h(MorpheusCollapsedContent, {
+                possibility,
+                onOpen: () => setExpanded(true),
+              }),
+              expandedContent: h(MorpheusExpandedContent, {
+                overlayLabels,
+                possibility,
+              }),
+            }),
+          ),
+        );
+      }
+
+      function DynamicNavCollapsedContent({ onOpen, onSelectMenu }) {
+        return h(
+          "nav",
+          { "aria-label": "Dynamic morph targets", className: "dynamic-nav" },
+          dynamicNavItems.map((item) =>
+            h(
+              "button",
+              {
+                key: item.menu,
+                onClick: () => {
+                  onSelectMenu(item.menu);
+                  onOpen();
+                },
+                type: "button",
+              },
+              icon(item.icon, "menu-icon"),
+              h("span", null, item.label),
+            ),
+          ),
+        );
+      }
+
+      function WorkspaceMenuContent() {
+        return h(
+          "section",
+          { className: "frame panel workspace" },
+          h(
+            "div",
+            { className: "row" },
+            h(
+              "div",
+              null,
+              h("p", { className: "panel-title" }, "Workspace"),
+              h("p", { className: "panel-copy" }, "Today at a glance"),
+            ),
+            h("span", { className: "badge" }, "Live"),
+          ),
+          h(
+            "div",
+            { className: "metric-grid" },
+            workspaceMetrics.map(([label, value]) =>
+              h(
+                "div",
+                { className: "metric-tile", key: label },
+                h("p", { className: "metric-label" }, label),
+                h("p", { className: "metric-value" }, value),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "menu-list" },
+            workspaceTasks.map((task) =>
+              h(
+                "button",
+                { className: "task-button", key: task, type: "button" },
+                h("span", null, task),
+                icon("chevron-right", "inline-icon"),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function ReportsMenuContent() {
+        return h(
+          "section",
+          { className: "frame panel reports" },
+          h(
+            "div",
+            { className: "row" },
+            h(
+              "div",
+              null,
+              h("p", { className: "panel-title" }, "Reports"),
+              h("p", { className: "panel-copy" }, "Saved analysis menus"),
+            ),
+            h(
+              Button,
+              { className: "icon", label: "Search reports" },
+              icon("search", "inline-icon"),
+            ),
+          ),
+          h(
+            "div",
+            { className: "menu-list" },
+            reportMenuItems.map((report) =>
+              h(
+                "button",
+                { className: "menu-button", key: report.label, type: "button" },
+                icon(report.icon, "menu-icon"),
+                h(
+                  "span",
+                  { className: "truncate" },
+                  h("span", { className: "panel-title truncate" }, report.label),
+                  h("span", { className: "panel-copy truncate" }, report.meta),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function DynamicNavTargetContent({ activeMenu }) {
+        return activeMenu === "reports"
+          ? h(ReportsMenuContent)
+          : h(WorkspaceMenuContent);
+      }
+
+      function DynamicTargetMorpheusDemo() {
+        const [activeMenu, setActiveMenu] = useState("workspace");
+        const [expanded, setExpanded] = useState(false);
+
+        return h(
+          Section,
+          {
+            title: "Dynamic Targets",
+            subtitle:
+              "One measured source can morph into different target components. The nav button updates the active target before Morpheus opens.",
+          },
+          h(
+            "div",
+            { className: "demo-stage", style: { minHeight: 288 } },
+            h(Morpheus, {
+              anchor: MorphAnchor.TopMiddle,
+              direction: "bottom",
+              expanded,
+              onCloseIntent: () => setExpanded(false),
+              spring: morphSpringPresets.smooth,
+              collapsedContent: h(DynamicNavCollapsedContent, {
+                onOpen: () => setExpanded(true),
+                onSelectMenu: setActiveMenu,
+              }),
+              expandedContent: h(DynamicNavTargetContent, { activeMenu }),
+            }),
+          ),
+        );
+      }
+
+      function ResponsiveSourceContent({ onOpen }) {
+        return h(
+          "button",
+          { className: "responsive-source", onClick: onOpen, type: "button" },
+          icon("dashboard", "menu-icon"),
+          h(
+            "span",
+            { className: "truncate" },
+            h(
+              "span",
+              { className: "panel-title truncate" },
+              "Responsive workspace",
+            ),
+            h(
+              "span",
+              { className: "panel-copy truncate wide-only" },
+              "Source width and labels adapt to the browser viewport",
+            ),
+          ),
+          h("span", { className: "badge large-only" }, "Live"),
+          icon("chevron-down", "inline-icon"),
+        );
+      }
+
+      function ResponsiveTargetContent() {
+        return h(
+          "section",
+          { className: "frame panel responsive" },
+          h(
+            "div",
+            { className: "responsive-header" },
+            h(
+              "div",
+              { className: "truncate" },
+              h("p", { className: "panel-title large" }, "Responsive Workspace"),
+              h(
+                "p",
+                { className: "panel-copy" },
+                "The target reflows as the browser viewport grows.",
+              ),
+            ),
+            h(Button, null, "Open board", icon("chevron-right", "inline-icon")),
+          ),
+          h(
+            "div",
+            { className: "metric-grid responsive-metrics" },
+            responsiveMetrics.map(([label, value, tone]) =>
+              h(
+                "div",
+                { className: `metric-tile ${tone}`, key: label },
+                h("p", { className: "metric-label" }, label),
+                h("p", { className: "metric-value" }, value),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "responsive-menu-grid" },
+            responsiveMenuItems.map((item) =>
+              h(
+                "button",
+                { className: "menu-button", key: item.label, type: "button" },
+                icon(item.icon, "menu-icon"),
+                h(
+                  "span",
+                  { className: "truncate" },
+                  h("span", { className: "panel-title truncate" }, item.label),
+                  h("span", { className: "panel-copy truncate" }, item.meta),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function ResponsiveMorpheusDemo() {
+        const [expanded, setExpanded] = useState(false);
+
+        return h(
+          Section,
+          {
+            title: "Responsive Source and Target",
+            subtitle:
+              'The collapsed source and expanded target both remeasure across viewport sizes. This demo opts into className="relative block w-full align-top" so the hidden measurement layer can grow.',
+          },
+          h(
+            "div",
+            { className: "demo-stage responsive-stage" },
+            h(
+              "div",
+              { className: "responsive-inner" },
+              h(Morpheus, {
+                anchor: MorphAnchor.TopMiddle,
+                className: "relative block w-full align-top",
+                direction: "bottom",
+                expanded,
+                onCloseIntent: () => setExpanded(false),
+                spring: morphSpringPresets.smooth,
+                collapsedContent: h(ResponsiveSourceContent, {
+                  onOpen: () => setExpanded(true),
+                }),
+                expandedContent: h(ResponsiveTargetContent),
+              }),
+            ),
+          ),
+        );
+      }
+
+      function SignupWizardSourceContent({ onOpen }) {
+        return h(
+          Button,
+          { onClick: onOpen },
+          icon("user-plus", "inline-icon"),
+          "Sign up",
+        );
+      }
+
+      function SignupWizardStepIndicator({ step }) {
+        const steps = ["form", "loading", "success"];
+        const activeIndex = steps.indexOf(step);
+
+        return h(
+          "div",
+          { "aria-hidden": "true", className: "step-dots" },
+          steps.map((stepName, index) =>
+            h("div", {
+              className: cx(
+                "step-dot",
+                index <= activeIndex && "active",
+                stepName === "success" && step === "success" && "success",
+              ),
+              key: stepName,
+            }),
+          ),
+        );
+      }
+
+      function Field({ autoComplete, defaultValue, label, name, type = "text" }) {
+        return h(
+          "div",
+          { className: "field" },
+          h("label", { htmlFor: name }, label),
+          h("input", {
+            autoComplete,
+            defaultValue,
+            id: name,
+            name,
+            placeholder: defaultValue,
+            required: true,
+            type,
+          }),
+        );
+      }
+
+      function SignupWizardTargetContent({ onContinue, onSubmit, step }) {
+        if (step === "loading") {
+          return h(
+            "section",
+            { className: "frame panel wizard center-stack" },
+            h("div", { className: "icon-box" }, h("div", { className: "spinner" })),
+            h("p", { className: "panel-title large", style: { marginTop: 20 } }, "Creating Workspace"),
+            h(
+              "p",
+              { className: "panel-copy" },
+              "Setting up account access and first-run defaults.",
+            ),
+            h("div", { style: { width: "100%", marginTop: 24 } }, h(SignupWizardStepIndicator, { step })),
+          );
+        }
+
+        if (step === "success") {
+          return h(
+            "section",
+            { className: "frame panel wizard center-stack" },
+            h(
+              "div",
+              {
+                className: "icon-box",
+                style: { background: "rgba(110,231,183,.14)", color: "#bbf7d0" },
+              },
+              h(SvgIcon, { name: "check-circle" }),
+            ),
+            h("p", { className: "panel-title large", style: { marginTop: 20 } }, "Workspace Ready"),
+            h(
+              "p",
+              { className: "panel-copy" },
+              "Account access and first-run defaults are ready.",
+            ),
+            h("div", { style: { width: "100%", marginTop: 24 } }, h(SignupWizardStepIndicator, { step })),
+            h(
+              Button,
+              { className: "shrink", onClick: onContinue, style: { marginTop: 24 } },
+              "Continue",
+              icon("chevron-right", "inline-icon"),
+            ),
+          );
+        }
+
+        return h(
+          "section",
+          { className: "frame panel wizard" },
+          h(
+            "div",
+            { className: "start-row" },
+            icon("user-plus"),
+            h(
+              "div",
+              null,
+              h("p", { className: "panel-title large" }, "Create Account"),
+              h(
+                "p",
+                { className: "panel-copy" },
+                "Start with a username and contact email.",
+              ),
+            ),
+          ),
+          h(
+            "form",
+            {
+              className: "form-grid",
+              onSubmit: (event) => {
+                event.preventDefault();
+                onSubmit();
+              },
+            },
+            h(Field, {
+              autoComplete: "username",
+              defaultValue: "shivek",
+              label: "Username",
+              name: "username",
+            }),
+            h(Field, {
+              autoComplete: "email",
+              defaultValue: "shivek@loshmi.dev",
+              label: "Email",
+              name: "email",
+              type: "email",
+            }),
+            h(
+              "div",
+              { className: "row" },
+              h(SignupWizardStepIndicator, { step }),
+              h(
+                Button,
+                { type: "submit" },
+                "Continue",
+                icon("chevron-right", "inline-icon"),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function SignupWizardMorpheusDemo() {
+        const [expanded, setExpanded] = useState(false);
+        const [step, setStep] = useState("form");
+
+        useEffect(() => {
+          if (!expanded || step !== "loading") {
+            return undefined;
+          }
+
+          const loadingTimer = window.setTimeout(() => {
+            setStep("success");
+          }, 1100);
+
+          return () => window.clearTimeout(loadingTimer);
+        }, [expanded, step]);
+
+        const closeWizard = () => {
+          setExpanded(false);
+          window.setTimeout(() => {
+            setStep("form");
+          }, 450);
+        };
+
+        return h(
+          Section,
+          {
+            title: "Signup Wizard Flow",
+            subtitle:
+              "A compact trigger opens one expanded surface whose contents advance through form, loading, and success states before closing itself.",
+          },
+          h(
+            "div",
+            { className: "demo-stage", style: { minHeight: 512 } },
+            h(Morpheus, {
+              anchor: MorphAnchor.TopMiddle,
+              direction: "bottom",
+              expanded,
+              onCloseIntent: closeWizard,
+              overlayBlur: 6,
+              overlayOpacity: 0.42,
+              spring: morphSpringPresets.smooth,
+              collapsedContent: h(SignupWizardSourceContent, {
+                onOpen: () => {
+                  setStep("form");
+                  setExpanded(true);
+                },
+              }),
+              expandedContent: h(SignupWizardTargetContent, {
+                onContinue: closeWizard,
+                onSubmit: () => setStep("loading"),
+                step,
+              }),
+            }),
+          ),
+        );
+      }
+
+      function NestedBottomTabs({ activeTab, onSelectTab }) {
+        return h(
+          "nav",
+          { "aria-label": "Nested morph tabs", className: "bottom-tabs" },
+          nestedTabs.map((tab) =>
+            h(
+              "button",
+              {
+                "aria-label": tab.label,
+                className: cx("tab-button", tab.id === activeTab && "active"),
+                key: tab.id,
+                onClick: () => onSelectTab(tab.id),
+                type: "button",
+              },
+              h(SvgIcon, { name: tab.icon }),
+            ),
+          ),
+        );
+      }
+
+      function NestedVerticalMenu({ activeTab, onSelectSubMenu }) {
+        const activeTabLabel =
+          nestedTabs.find((tab) => tab.id === activeTab)?.label ?? "Home";
+
+        return h(
+          "section",
+          { className: "frame panel nested-list" },
+          h(
+            "div",
+            { className: "row" },
+            h(
+              "div",
+              null,
+              h("p", { className: "panel-title" }, activeTabLabel),
+              h("p", { className: "panel-copy" }, "Nested menu source"),
+            ),
+            h("span", { className: "badge" }, "Level 1"),
+          ),
+          h(
+            "div",
+            { className: "menu-list" },
+            nestedMenuItems.map((item) =>
+              h(
+                "button",
+                {
+                  className: "menu-button",
+                  key: item.id,
+                  onClick: () => onSelectSubMenu(item.id),
+                  type: "button",
+                },
+                icon(item.icon, "menu-icon"),
+                h(
+                  "span",
+                  { className: "truncate", style: { flex: 1 } },
+                  h("span", { className: "panel-title truncate" }, item.label),
+                  h("span", { className: "panel-copy truncate" }, item.detail),
+                ),
+                h("span", { className: "muted", style: { fontSize: 12 } }, item.status),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function NestedSubMenuContent({ subMenu }) {
+        const menuItem =
+          nestedMenuItems.find((item) => item.id === subMenu) ??
+          nestedMenuItems[0];
+
+        return h(
+          "section",
+          { className: "frame panel submenu" },
+          h(
+            "div",
+            { className: "start-row" },
+            icon(menuItem.icon),
+            h(
+              "div",
+              { className: "truncate" },
+              h("p", { className: "panel-title large" }, menuItem.label),
+              h("p", { className: "panel-copy" }, menuItem.detail),
+            ),
+          ),
+          h(
+            "div",
+            { className: "menu-list" },
+            nestedSubMenuRows[subMenu].map((row) =>
+              h(
+                "button",
+                { className: "task-button", key: row, type: "button" },
+                h("span", null, row),
+                icon("chevron-right", "inline-icon"),
+              ),
+            ),
+          ),
+          h(
+            "div",
+            { className: "metric-grid" },
+            ["Now", "Next", "Later"].map((label, index) =>
+              h(
+                "div",
+                { className: "metric-tile", key: label },
+                h("p", { className: "metric-label" }, label),
+                h("p", { className: "metric-value", style: { fontSize: 14 } }, index + 2),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function NestedMenuMorphContent({ activeTab, anchor }) {
+        const [activeSubMenu, setActiveSubMenu] = useState("overview");
+        const [expanded, setExpanded] = useState(false);
+
+        return h(Morpheus, {
+          anchor,
+          direction: "bottom",
+          expanded,
+          onCloseIntent: () => setExpanded(false),
+          overlayBlur: 4,
+          overlayOpacity: 0.28,
+          spring: morphSpringPresets.smooth,
+          collapsedContent: h(NestedVerticalMenu, {
+            activeTab,
+            onSelectSubMenu: (subMenu) => {
+              setActiveSubMenu(subMenu);
+              setExpanded(true);
+            },
+          }),
+          expandedContent: h(NestedSubMenuContent, { subMenu: activeSubMenu }),
+        });
+      }
+
+      function NestedAnchorMorpheusExample({ example }) {
+        const [activeTab, setActiveTab] = useState("home");
+        const [expanded, setExpanded] = useState(false);
+
+        return h(
+          DemoShell,
+          {
+            title: example.title,
+            subtitle: example.description,
+            meta: [`L1 ${example.outerAnchor}`, `L2 ${example.innerAnchor}`],
+          },
+          h(
+            "div",
+            { className: "demo-stage tall" },
+            h(Morpheus, {
+              anchor: example.outerAnchor,
+              direction: "top",
+              expanded,
+              onCloseIntent: () => setExpanded(false),
+              spring: morphSpringPresets.smooth,
+              collapsedContent: h(NestedBottomTabs, {
+                activeTab,
+                onSelectTab: (tab) => {
+                  setActiveTab(tab);
+                  setExpanded(true);
+                },
+              }),
+              expandedContent: h(NestedMenuMorphContent, {
+                activeTab,
+                anchor: example.innerAnchor,
+              }),
+            }),
+          ),
+        );
+      }
+
+      function NestedMorpheusShowcase() {
+        return h(
+          Section,
+          {
+            title: "Nested Morphing Showcase",
+            subtitle:
+              "The same bottom tab bar opens a vertical menu. That menu then becomes the source for a second morph. Level 1 examples change the outer anchor; level 2 examples change the nested submenu anchor.",
+          },
+          h(
+            "div",
+            null,
+            nestedAnchorExampleGroups.map((group) =>
+              h(
+                "section",
+                { className: "section", key: group.title },
+                h("h3", { className: "demo-title" }, group.title),
+                h("p", { className: "section-subtitle" }, group.description),
+                h(
+                  "div",
+                  { className: "wide-grid" },
+                  group.examples.map((example) =>
+                    h(NestedAnchorMorpheusExample, {
+                      example,
+                      key: `${group.title}-${example.outerAnchor}-${example.innerAnchor}`,
+                    }),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      function App() {
+        const totalPossibilities = morphPossibilityGroups.reduce(
+          (total, group) => total + group.possibilities.length,
+          0,
+        );
+        const nestedExamples = nestedAnchorExampleGroups.reduce(
+          (total, group) => total + group.examples.length,
+          0,
+        );
+
+        return h(
+          React.Fragment,
+          null,
+          h(
+            "header",
+            { className: "page-header" },
+            h(
+              "div",
+              null,
+              h("h1", { className: "page-title" }, "Morpheus Examples"),
+              h(
+                "p",
+                { className: "page-subtitle" },
+                "A single browser file that imports React from ESM CDNs and imports Morpheus directly from ./dist/index.js. The examples stay data-oriented: matrices are arrays, renderers consume records.",
+              ),
+            ),
+            h(
+              "div",
+              { className: "data-pill-row" },
+              pill(`${morphPossibilityGroups.length} groups`),
+              pill(`${totalPossibilities} variants`),
+              pill(`${nestedExamples} nested anchor cases`),
+              pill("no bundler"),
+            ),
+          ),
+          morphPossibilityGroups.map((group) =>
+            h(
+              Section,
+              { key: group.title, title: group.title, subtitle: group.subtitle },
+              h(
+                "div",
+                { className: "matrix-grid" },
+                group.possibilities.map((possibility) =>
+                  h(MorpheusPossibilityDemo, {
+                    key: `${possibility.title}-${possibility.direction}-${possibility.anchor ?? "default"}-${possibility.spring}`,
+                    possibility,
+                  }),
+                ),
+              ),
+            ),
+          ),
+          h(DynamicTargetMorpheusDemo),
+          h(SignupWizardMorpheusDemo),
+          h(ResponsiveMorpheusDemo),
+          h(NestedMorpheusShowcase),
+        );
+      }
+
+      createRoot(document.getElementById("root")).render(h(App));
+    </script>
+  </body>
+</html>
