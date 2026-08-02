@@ -11,7 +11,7 @@ surfaces.
 ## Demo
 
 <!-- react-morpheus-demo:start -->
-<video src="docs/assets/react-morpheus-demo.mp4" controls muted playsinline width="720"></video>
+https://github.com/user-attachments/assets/f90e7096-f587-4793-8e80-476cf844569d
 <!-- react-morpheus-demo:end -->
 
 ## Installation
