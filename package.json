@@ -1,6 +1,6 @@
 {
   "name": "react-morpheus",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A React component for morphing one surface into other.",
   "type": "module",
   "license": "MIT",
