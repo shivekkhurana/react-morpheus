@@ -12,8 +12,6 @@ surfaces.
 
 <!-- react-morpheus-demo:start -->
 <video src="docs/assets/react-morpheus-demo.mp4" controls muted playsinline width="720"></video>
-
-[Open the demo video](docs/assets/react-morpheus-demo.mp4)
 <!-- react-morpheus-demo:end -->
 
 ## Installation
