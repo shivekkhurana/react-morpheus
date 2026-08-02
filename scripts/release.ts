@@ -64,6 +64,6 @@ const tag = `v${version}`;
 run("git", ["push", "origin", "master"]);
 run("git", ["push", "origin", tag]);
 run("gh", ["release", "create", tag, "--title", tag, "--generate-notes", "--verify-tag"]);
-run("npm", ["publish", "--access", "public"]);
+run("bun", ["run", "scripts/publish.ts"]);
 
 console.log(`Released ${tag} to GitHub Releases and npm.`);

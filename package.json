@@ -28,6 +28,7 @@
     "build:js": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --clean",
     "build:css": "tailwindcss -i src/style.css -o dist/style.css --minify",
     "check": "tsc --noEmit",
+    "publish:npm": "bun run scripts/publish.ts",
     "release:minor": "bun run scripts/release.ts minor",
     "release:major": "bun run scripts/release.ts major",
     "release:patch": "bun run scripts/release.ts patch"
