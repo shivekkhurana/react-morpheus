@@ -16,19 +16,22 @@ function getOverlayBackgroundColor(color: string, opacity: number) {
 
 export function MorphOverlay({
   expanded,
-  onCloseIntent,
+  onClose,
   color,
   opacity,
   blur,
   zIndex,
 }: MorphOverlayProps) {
+  const MotionOverlay = onClose ? motion.button : motion.div;
+
   return (
     <AnimatePresence>
-      {expanded && onCloseIntent ? (
-        <motion.button
-          type="button"
-          aria-label="Close morph"
-          className="fixed inset-0 cursor-default"
+      {expanded ? (
+        <MotionOverlay
+          {...(onClose
+            ? { type: "button", "aria-label": "Close morph" }
+            : { "aria-hidden": true })}
+          className="rmorph:fixed rmorph:inset-0 rmorph:cursor-default"
           initial={{
             opacity: 0,
           }}
@@ -43,9 +46,9 @@ export function MorphOverlay({
             backdropFilter: `blur(${blur}px)`,
             backgroundColor: getOverlayBackgroundColor(color, opacity),
             WebkitBackdropFilter: `blur(${blur}px)`,
-            zIndex,
+            zIndex: zIndex - 1,
           }}
-          onClick={onCloseIntent}
+          onClick={onClose}
         />
       ) : null}
     </AnimatePresence>

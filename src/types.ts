@@ -26,11 +26,7 @@ export type PanelVisualStyle = {
   borderRadius: string;
 };
 export type MorphSpringPreset =
-  | "balanced"
-  | "snappy"
-  | "smooth"
-  | "wobbly"
-  | "heavy";
+  "balanced" | "snappy" | "smooth" | "wobbly" | "heavy";
 
 export type MorphMeasuredSurface = {
   measured: boolean;
@@ -80,13 +76,22 @@ export type MorphMotionState = {
 };
 
 export type MorphProps = {
+  // Direction describes where the panel opens from. It only picks the default
+  // anchor; pass `anchor` when the visual hinge needs to be more specific.
   direction: MorphDirection;
   anchor?: MorphAnchor | undefined;
   expanded: boolean;
-  onCloseIntent?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
+  beforeClose?: (() => void) | undefined;
   afterClose?: (() => void) | undefined;
   collapsedContent: ReactNode;
   expandedContent: ReactNode;
+  // Customizes only the outer host's layout participation. The default
+  // `rmorph:relative rmorph:inline-block rmorph:align-top` gives the absolute morph shell a
+  // positioning context, lets the host size to the collapsed source, and avoids
+  // baseline alignment drift. Override this for deliberate host behavior, such
+  // as a full-width responsive surface, not for anchoring, measurement,
+  // layering, or nesting fixes.
   className?: string;
   overlayColor?: string;
   overlayOpacity?: number;
@@ -97,7 +102,7 @@ export type MorphProps = {
 
 export type MorphOverlayProps = {
   expanded: boolean;
-  onCloseIntent?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
   color: string;
   opacity: number;
   blur: number;
@@ -142,6 +147,5 @@ export type MorphContentLayersProps = {
 };
 
 export type MorphLayerInteractivityProps = {
-  "aria-hidden": boolean;
   inert?: boolean;
 };

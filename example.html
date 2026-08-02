@@ -740,14 +740,18 @@
       const h = React.createElement;
 
       const defaultSpring = "balanced";
-      const defaultDirection = "bottom";
       const defaultAnchor = MorphAnchor.TopMiddle;
 
-      const triggerIconByDirection = {
-        top: "chevron-up",
-        right: "chevron-right",
-        bottom: "chevron-down",
-        left: "chevron-left",
+      const triggerIconByAnchor = {
+        [MorphAnchor.LeftTop]: "chevron-down",
+        [MorphAnchor.LeftMiddle]: "chevron-right",
+        [MorphAnchor.LeftBottom]: "chevron-up",
+        [MorphAnchor.TopMiddle]: "chevron-down",
+        [MorphAnchor.MiddleMiddle]: "settings",
+        [MorphAnchor.RightTop]: "chevron-down",
+        [MorphAnchor.RightMiddle]: "chevron-left",
+        [MorphAnchor.RightBottom]: "chevron-up",
+        [MorphAnchor.BottomMiddle]: "chevron-up",
       };
 
       const workspaceMetrics = [
@@ -971,31 +975,31 @@
 
       const morphPossibilityGroups = [
         {
-          title: "Animation Directions",
-          subtitle: "Every direction using Morpheus' default anchor for that side.",
+          title: "Growth Anchors",
+          subtitle: "Edge anchors show how the panel grows from the hinge point.",
           possibilities: [
             {
-              direction: "top",
+              anchor: MorphAnchor.BottomMiddle,
               spring: defaultSpring,
-              title: "Top",
+              title: "Bottom Middle",
               subtitle: "Opens upward from the collapsed control.",
             },
             {
-              direction: "right",
+              anchor: MorphAnchor.LeftMiddle,
               spring: defaultSpring,
-              title: "Right",
+              title: "Left Middle",
               subtitle: "Opens toward the inline end of the control.",
             },
             {
-              direction: "bottom",
+              anchor: MorphAnchor.TopMiddle,
               spring: defaultSpring,
-              title: "Bottom",
+              title: "Top Middle",
               subtitle: "Opens below the collapsed control.",
             },
             {
-              direction: "left",
+              anchor: MorphAnchor.RightMiddle,
               spring: defaultSpring,
-              title: "Left",
+              title: "Right Middle",
               subtitle: "Opens toward the inline start of the control.",
             },
           ],
@@ -1007,7 +1011,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               sourceVariant: "link",
               spring: defaultSpring,
               title: "Link Button",
@@ -1015,7 +1018,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               sourceVariant: "icon",
               spring: defaultSpring,
               title: "Icon Button",
@@ -1029,63 +1031,54 @@
           possibilities: [
             {
               anchor: MorphAnchor.LeftTop,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Left Top",
               subtitle: "Pins the expanded surface to the left-top corner.",
             },
             {
               anchor: MorphAnchor.TopMiddle,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Top Middle",
               subtitle: "Pins the expanded surface to the top edge center.",
             },
             {
               anchor: MorphAnchor.RightTop,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Right Top",
               subtitle: "Pins the expanded surface to the right-top corner.",
             },
             {
               anchor: MorphAnchor.LeftMiddle,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Left Middle",
               subtitle: "Pins the expanded surface to the left edge center.",
             },
             {
               anchor: MorphAnchor.MiddleMiddle,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Middle Middle",
               subtitle: "Pins the expanded surface to the center point.",
             },
             {
               anchor: MorphAnchor.RightMiddle,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Right Middle",
               subtitle: "Pins the expanded surface to the right edge center.",
             },
             {
               anchor: MorphAnchor.LeftBottom,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Left Bottom",
               subtitle: "Pins the expanded surface to the left-bottom corner.",
             },
             {
               anchor: MorphAnchor.BottomMiddle,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Bottom Middle",
               subtitle: "Pins the expanded surface to the bottom edge center.",
             },
             {
               anchor: MorphAnchor.RightBottom,
-              direction: defaultDirection,
               spring: defaultSpring,
               title: "Right Bottom",
               subtitle: "Pins the expanded surface to the lower-right corner.",
@@ -1094,39 +1087,34 @@
         },
         {
           title: "Spring Presets",
-          subtitle: "Every bundled motion feel using the same direction and anchor.",
+          subtitle: "Every bundled motion feel using the same anchor.",
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: "balanced",
               title: "Balanced",
               subtitle: "Default response for most interface surfaces.",
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: "snappy",
               title: "Snappy",
               subtitle: "Higher stiffness for quick, crisp transitions.",
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: "smooth",
               title: "Smooth",
               subtitle: "Softer movement with measured damping.",
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: "wobbly",
               title: "Wobbly",
               subtitle: "Lower damping to expose spring overshoot.",
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: "heavy",
               title: "Heavy",
               subtitle: "More mass for a slower weighted expansion.",
@@ -1139,7 +1127,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               targetClassName: "compact",
               title: "Compact",
@@ -1147,7 +1134,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               targetClassName: "default-size",
               title: "Default",
@@ -1155,7 +1141,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               targetClassName: "wide",
               title: "Wide",
@@ -1163,7 +1148,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               targetClassName: "tall-target",
               title: "Tall",
@@ -1178,7 +1162,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               subtitle: "A compact metric card with chart-like content.",
               targetClassName: "metric",
@@ -1187,7 +1170,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               subtitle: "A command palette style target with stacked actions.",
               targetClassName: "command",
@@ -1196,7 +1178,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               subtitle: "A profile summary with identity and status content.",
               targetClassName: "profile",
@@ -1205,7 +1186,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               spring: defaultSpring,
               subtitle: "A settings panel with controls and separated rows.",
               targetClassName: "settings",
@@ -1220,7 +1200,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayColor: "#020617",
               spring: defaultSpring,
               title: "Slate",
@@ -1228,7 +1207,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayColor: "#082f49",
               spring: defaultSpring,
               title: "Blue",
@@ -1236,7 +1214,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayColor: "#064e3b",
               spring: defaultSpring,
               title: "Emerald",
@@ -1244,7 +1221,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayColor: "#4c0519",
               spring: defaultSpring,
               title: "Rose",
@@ -1259,7 +1235,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayOpacity: 0.18,
               spring: defaultSpring,
               title: "Opacity 18%",
@@ -1267,7 +1242,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayOpacity: 0.36,
               spring: defaultSpring,
               title: "Opacity 36%",
@@ -1275,7 +1249,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayOpacity: 0.54,
               spring: defaultSpring,
               title: "Opacity 54%",
@@ -1283,7 +1256,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayOpacity: 0.72,
               spring: defaultSpring,
               title: "Opacity 72%",
@@ -1291,7 +1263,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayOpacity: 1,
               spring: defaultSpring,
               title: "Opacity 100%",
@@ -1306,7 +1277,6 @@
           possibilities: [
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayBlur: 0,
               spring: defaultSpring,
               title: "Blur 0px",
@@ -1314,7 +1284,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayBlur: 4,
               spring: defaultSpring,
               title: "Blur 4px",
@@ -1322,7 +1291,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayBlur: 8,
               spring: defaultSpring,
               title: "Blur 8px",
@@ -1330,7 +1298,6 @@
             },
             {
               anchor: defaultAnchor,
-              direction: defaultDirection,
               overlayBlur: 16,
               spring: defaultSpring,
               title: "Blur 16px",
@@ -1589,7 +1556,7 @@
               h(
                 "p",
                 { className: "panel-copy" },
-                `${possibility.direction}${possibility.anchor ? ` / ${possibility.anchor}` : ""}`,
+                possibility.anchor,
               ),
             ),
             h("span", { className: "data-pill" }, possibility.spring),
@@ -1607,13 +1574,13 @@
         );
       }
 
-      function MorpheusCollapsedContent({ possibility, onOpen }) {
-        const TriggerIcon = triggerIconByDirection[possibility.direction];
+      function MorpheusCollapsedContent({ possibility, onClick }) {
+        const TriggerIcon = triggerIconByAnchor[possibility.anchor];
 
         if (possibility.sourceVariant === "link") {
           return h(
             Button,
-            { onClick: onOpen, variant: "link" },
+            { onClick, variant: "link" },
             possibility.title,
             icon(TriggerIcon, "inline-icon"),
           );
@@ -1622,14 +1589,14 @@
         if (possibility.sourceVariant === "icon") {
           return h(
             Button,
-            { className: "icon", label: possibility.title, onClick: onOpen },
+            { className: "icon", label: possibility.title, onClick },
             icon("settings", "inline-icon"),
           );
         }
 
         return h(
           Button,
-          { onClick: onOpen },
+          { onClick },
           possibility.title,
           icon(TriggerIcon, "inline-icon"),
         );
@@ -1659,16 +1626,15 @@
             { className: "demo-stage" },
             h(Morpheus, {
               anchor: possibility.anchor,
-              direction: possibility.direction,
               expanded,
-              onCloseIntent: () => setExpanded(false),
+              onClose: () => setExpanded(false),
               overlayBlur: possibility.overlayBlur,
               overlayColor: possibility.overlayColor,
               overlayOpacity: possibility.overlayOpacity,
               spring: morphSpringPresets[possibility.spring],
               collapsedContent: h(MorpheusCollapsedContent, {
                 possibility,
-                onOpen: () => setExpanded(true),
+                onClick: () => setExpanded(true),
               }),
               expandedContent: h(MorpheusExpandedContent, {
                 overlayLabels,
@@ -1679,7 +1645,7 @@
         );
       }
 
-      function DynamicNavCollapsedContent({ onOpen, onSelectMenu }) {
+      function DynamicNavCollapsedContent({ onSelectMenu }) {
         return h(
           "nav",
           { "aria-label": "Dynamic morph targets", className: "dynamic-nav" },
@@ -1690,7 +1656,6 @@
                 key: item.menu,
                 onClick: () => {
                   onSelectMenu(item.menu);
-                  onOpen();
                 },
                 type: "button",
               },
@@ -1804,13 +1769,14 @@
             { className: "demo-stage", style: { minHeight: 288 } },
             h(Morpheus, {
               anchor: MorphAnchor.TopMiddle,
-              direction: "bottom",
               expanded,
-              onCloseIntent: () => setExpanded(false),
+              onClose: () => setExpanded(false),
               spring: morphSpringPresets.smooth,
               collapsedContent: h(DynamicNavCollapsedContent, {
-                onOpen: () => setExpanded(true),
-                onSelectMenu: setActiveMenu,
+                onSelectMenu: (menu) => {
+                  setActiveMenu(menu);
+                  setExpanded(true);
+                },
               }),
               expandedContent: h(DynamicNavTargetContent, { activeMenu }),
             }),
@@ -1818,10 +1784,10 @@
         );
       }
 
-      function ResponsiveSourceContent({ onOpen }) {
+      function ResponsiveSourceContent({ onClick }) {
         return h(
           "button",
-          { className: "responsive-source", onClick: onOpen, type: "button" },
+          { className: "responsive-source", onClick, type: "button" },
           icon("dashboard", "menu-icon"),
           h(
             "span",
@@ -1901,7 +1867,7 @@
           {
             title: "Responsive Source and Target",
             subtitle:
-              'The collapsed source and expanded target both remeasure across viewport sizes. This demo opts into className="relative block w-full align-top" so the hidden measurement layer can grow.',
+              'The collapsed source and expanded target both remeasure across viewport sizes. This demo opts into className="rmorph:relative rmorph:block rmorph:w-full rmorph:align-top" so the hidden measurement layer can grow.',
           },
           h(
             "div",
@@ -1911,13 +1877,13 @@
               { className: "responsive-inner" },
               h(Morpheus, {
                 anchor: MorphAnchor.TopMiddle,
-                className: "relative block w-full align-top",
-                direction: "bottom",
+                className:
+                  "rmorph:relative rmorph:block rmorph:w-full rmorph:align-top",
                 expanded,
-                onCloseIntent: () => setExpanded(false),
+                onClose: () => setExpanded(false),
                 spring: morphSpringPresets.smooth,
                 collapsedContent: h(ResponsiveSourceContent, {
-                  onOpen: () => setExpanded(true),
+                  onClick: () => setExpanded(true),
                 }),
                 expandedContent: h(ResponsiveTargetContent),
               }),
@@ -1926,10 +1892,10 @@
         );
       }
 
-      function SignupWizardSourceContent({ onOpen }) {
+      function SignupWizardSourceContent({ onClick }) {
         return h(
           Button,
-          { onClick: onOpen },
+          { onClick },
           icon("user-plus", "inline-icon"),
           "Sign up",
         );
@@ -2106,14 +2072,13 @@
             { className: "demo-stage", style: { minHeight: 512 } },
             h(Morpheus, {
               anchor: MorphAnchor.TopMiddle,
-              direction: "bottom",
               expanded,
-              onCloseIntent: closeWizard,
+              onClose: closeWizard,
               overlayBlur: 6,
               overlayOpacity: 0.42,
               spring: morphSpringPresets.smooth,
               collapsedContent: h(SignupWizardSourceContent, {
-                onOpen: () => {
+                onClick: () => {
                   setStep("form");
                   setExpanded(true);
                 },
@@ -2244,9 +2209,8 @@
 
         return h(Morpheus, {
           anchor,
-          direction: "bottom",
           expanded,
-          onCloseIntent: () => setExpanded(false),
+          onClose: () => setExpanded(false),
           overlayBlur: 4,
           overlayOpacity: 0.28,
           spring: morphSpringPresets.smooth,
@@ -2277,9 +2241,8 @@
             { className: "demo-stage tall" },
             h(Morpheus, {
               anchor: example.outerAnchor,
-              direction: "top",
               expanded,
-              onCloseIntent: () => setExpanded(false),
+              onClose: () => setExpanded(false),
               spring: morphSpringPresets.smooth,
               collapsedContent: h(NestedBottomTabs, {
                 activeTab,
@@ -2374,7 +2337,7 @@
                 { className: "matrix-grid" },
                 group.possibilities.map((possibility) =>
                   h(MorpheusPossibilityDemo, {
-                    key: `${possibility.title}-${possibility.direction}-${possibility.anchor ?? "default"}-${possibility.spring}`,
+                    key: `${possibility.title}-${possibility.anchor}-${possibility.spring}`,
                     possibility,
                   }),
                 ),

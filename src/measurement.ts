@@ -13,6 +13,11 @@ const defaultVisualStyle: PanelVisualStyle = {
   borderRadius: "0px",
 };
 
+/**
+ * ResizeObserver can emit several notifications during the same browser frame
+ * while responsive content settles. Scheduling the measurement in RAF coalesces
+ * that burst into one layout read without waiting until viewport resizing ends.
+ */
 function createRAFSchedule(callback: () => void) {
   let frame: number | null = null;
 
@@ -40,12 +45,18 @@ function createRAFSchedule(callback: () => void) {
 }
 
 function getMeasuredElement(element: HTMLDivElement): HTMLElement {
+  // Measure layout dimensions, not transformed bounds. Nested Morpheus
+  // instances can live inside a parent shell that is currently scaling, and
+  // transform-aware rects would pollute the child's natural source/target size
+  // during that parent morph.
   return element.firstElementChild instanceof HTMLElement
     ? element.firstElementChild
     : element;
 }
 
 function getSurfaceVisualStyle(element: HTMLElement): PanelVisualStyle {
+  // Accepted tradeoff: this infers shell visuals from the child DOM shape to
+  // keep the public API small. If child markup changes, revisit this.
   const computedStyle = getComputedStyle(element);
 
   return {
@@ -59,6 +70,8 @@ function measureSurface(element: HTMLDivElement): MorphSurfaceSnapshot | null {
   const width = measuredElement.offsetWidth;
   const height = measuredElement.offsetHeight;
 
+  // Invisible measurement nodes can report 0x0 for a moment during mount.
+  // Keeping the fallback avoids collapsing the live panel during that tick.
   if (width === 0 || height === 0) {
     return null;
   }

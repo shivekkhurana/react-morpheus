@@ -3,11 +3,12 @@
 A controlled React component for morphing one UI state into another.
 
 `Morpheus` does not manage its own open state. Keep the `expanded` boolean in
-your app state, render your trigger wherever it belongs, and pass the same
-source content to `collapsedContent` so Morpheus can measure and morph from it.
-Overlay clicks and Escape key presses call `onCloseIntent`; update your
-controlled state there. Use `afterClose` for work that should run after the
-closing animation completes.
+your app state and pass your trigger to `collapsedContent` so Morpheus can
+render, measure, and morph from it. Opening is the responsibility of the source
+component's own click handler.
+Overlay clicks call `onClose`; update your controlled state there. Use
+`beforeClose` and `afterClose` for work that should run around the closing
+animation.
 
 ```tsx
 import { Morpheus, MorphAnchor } from "react-morpheus";
@@ -22,26 +23,29 @@ function Example() {
   );
 
   return (
-    <>
-      {source}
-      <Morpheus
-        direction="bottom"
-        anchor={MorphAnchor.TopMiddle}
-        expanded={expanded}
-        onCloseIntent={() => setExpanded(false)}
-        afterClose={() => console.log("closed")}
-        collapsedContent={source}
-        expandedContent={<div>Expanded content</div>}
-        overlayZIndex={1000}
-      />
-    </>
+    <Morpheus
+      direction="bottom"
+      anchor={MorphAnchor.TopMiddle}
+      expanded={expanded}
+      onClose={() => setExpanded(false)}
+      beforeClose={() => console.log("closing")}
+      afterClose={() => console.log("closed")}
+      collapsedContent={source}
+      expandedContent={<div>Expanded content</div>}
+      overlayZIndex={1200}
+    />
   );
 }
 ```
 
-`overlayZIndex` controls the overlay layer. The expanded morph surface is always
-placed one layer above it so apps can move the whole morphing stack above their
-own chrome. Without this prop, Morpheus uses overlay `49` and surface `50`.
+`overlayZIndex` controls the expanded morph surface. The overlay renders one
+layer below it so apps can move the whole morphing stack above their own
+chrome. Without this prop, Morpheus uses surface `1000` and overlay `999`.
+
+Do not place Morpheus inside a container that clips overflow, such as
+`overflow: hidden`, `overflow: clip`, or scroll containers. The expanded surface
+is positioned from the local source element and can extend outside its original
+container while animating.
 
 ## Scripts
 

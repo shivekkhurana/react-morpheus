@@ -8,16 +8,37 @@ import {
   getMorphMotionState,
 } from "./motion.js";
 import { MorphOverlay } from "./overlay.js";
-import type {
-  MorphContentLayersProps,
-  MorphMeasurementNodesProps,
-  MorphProps,
-  MorphShellProps,
+import {
+  type MorphContentLayersProps,
+  type MorphMeasurementNodesProps,
+  type MorphProps,
+  type MorphShellProps,
 } from "./types.js";
 
-const liveSurfaceContentClassName =
-  "absolute [&>*:first-child]:!border-transparent [&>*:first-child]:!bg-transparent [&>*:first-child]:!shadow-none";
-const defaultOverlayZIndex = 49;
+/*
+ * Morpheus
+ *
+ * A reusable two-state panel that visually morphs a compact source UI into a
+ * larger target UI. The caller owns the state with `expanded`, provides the two
+ * pieces of content, and Morpheus measures both states automatically.
+ * `direction` gives a sensible default hinge point, while `anchor` can override
+ * the exact point that stays visually pinned during the morph.
+ * `className` customizes only the outer host's layout participation, such as
+ * opting a responsive demo into full width. It should not be required for core
+ * morph behavior, anchoring, measurement, layering, or nesting.
+ *
+ * The important API rule is that `collapsedContent` and `expandedContent` are
+ * rendered as separate layers. They are not the same DOM tree being resized.
+ * This lets each state keep its own markup and layout while the component
+ * handles the transition between them.
+ *
+ * Nested Morpheus instances are supported without caller staging wrappers. A
+ * shell clips its own contents while it is morphing so the rounded surface stays
+ * coherent, then releases overflow once expanded so child morphs can grow
+ * beyond the parent surface.
+ */
+
+const liveSurfaceContentClassName = "rmorph:absolute";
 
 function MorphMeasurementNodes({
   collapsedRef,
@@ -27,17 +48,22 @@ function MorphMeasurementNodes({
 }: MorphMeasurementNodesProps) {
   return (
     <>
+      {/*
+        These hidden copies intentionally render both states so Morpheus can
+        measure source/target dimensions and visual style while keeping a simple
+        caller API.
+      */}
       <div
         ref={collapsedRef}
         aria-hidden="true"
-        className="invisible absolute inset-x-0 top-0 pointer-events-none"
+        className="rmorph:invisible rmorph:absolute rmorph:inset-x-0 rmorph:top-0 rmorph:pointer-events-none"
       >
         {collapsedContent}
       </div>
       <div
         ref={expandedRef}
         aria-hidden="true"
-        className="invisible absolute inset-x-0 top-0 pointer-events-none"
+        className="rmorph:invisible rmorph:absolute rmorph:inset-x-0 rmorph:top-0 rmorph:pointer-events-none"
       >
         {expandedContent}
       </div>
@@ -59,7 +85,7 @@ function MorphShell({
 }: MorphShellProps) {
   return (
     <motion.div
-      className="absolute shadow-xs"
+      className="rmorph:absolute rmorph:shadow-xs"
       initial={false}
       animate={{
         width: animatedSize.width,
@@ -154,22 +180,23 @@ export function Morpheus({
   direction,
   anchor,
   expanded,
-  onCloseIntent,
+  onClose,
+  beforeClose,
   afterClose,
   collapsedContent,
   expandedContent,
-  className = "relative inline-block align-top",
+  className = "rmorph:relative rmorph:inline-block rmorph:align-top",
   overlayColor = "#05070a",
   overlayOpacity = 0.54,
   overlayBlur = 0,
-  overlayZIndex = defaultOverlayZIndex,
+  overlayZIndex: zIndex = 1000,
   spring = defaultPanelSpring,
 }: MorphProps) {
   const measurements = useMorphMeasurements();
   const [animationEnabled, setAnimationEnabled] = useState(false);
   const [shellOverflowVisible, setShellOverflowVisible] = useState(false);
   const hasOpenedRef = useRef(expanded);
-  const surfaceZIndex = overlayZIndex + 1;
+  const beforeCloseCalledRef = useRef(false);
 
   useEffect(() => {
     if (!measurements.ready) {
@@ -180,22 +207,6 @@ export function Morpheus({
 
     return () => cancelAnimationFrame(frame);
   }, [measurements.ready]);
-
-  useEffect(() => {
-    if (!expanded || !onCloseIntent) {
-      return;
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.repeat) {
-        onCloseIntent();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [expanded, onCloseIntent]);
 
   const motionState = getMorphMotionState({
     expanded,
@@ -213,11 +224,11 @@ export function Morpheus({
     <>
       <MorphOverlay
         expanded={expanded}
-        onCloseIntent={onCloseIntent}
+        onClose={onClose}
         color={overlayColor}
         opacity={overlayOpacity}
         blur={overlayBlur}
-        zIndex={overlayZIndex}
+        zIndex={zIndex}
       />
       <div className={className} aria-live="polite">
         <MorphMeasurementNodes
@@ -226,9 +237,11 @@ export function Morpheus({
           collapsedContent={collapsedContent}
           expandedContent={expandedContent}
         />
-        <div className="relative mx-auto block w-fit align-top">
+        <div className="rmorph:relative rmorph:mx-auto rmorph:block rmorph:w-fit rmorph:align-top">
           {shouldRenderStaticSource ? (
-            <div className="inline-block align-top">{collapsedContent}</div>
+            <div className="rmorph:inline-block rmorph:align-top">
+              {collapsedContent}
+            </div>
           ) : (
             <>
               <div
@@ -245,11 +258,12 @@ export function Morpheus({
                 animatedSize={motionState.animatedSize}
                 visualStyle={motionState.visualStyle}
                 overflowVisible={overflowVisible}
-                zIndex={surfaceZIndex}
+                zIndex={zIndex}
                 spring={motionState.activeSpring}
                 onMorphComplete={() => {
                   if (expanded) {
                     hasOpenedRef.current = true;
+                    beforeCloseCalledRef.current = false;
                     setShellOverflowVisible(true);
                     return;
                   }
@@ -259,7 +273,18 @@ export function Morpheus({
                     afterClose?.();
                   }
                 }}
-                onMorphStart={() => setShellOverflowVisible(false)}
+                onMorphStart={() => {
+                  if (
+                    !expanded &&
+                    hasOpenedRef.current &&
+                    !beforeCloseCalledRef.current
+                  ) {
+                    beforeCloseCalledRef.current = true;
+                    beforeClose?.();
+                  }
+
+                  setShellOverflowVisible(false);
+                }}
               >
                 <MorphContentLayers
                   expanded={expanded}

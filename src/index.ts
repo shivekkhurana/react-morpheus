@@ -1,5 +1,8 @@
 export { Morpheus as default, Morpheus } from "./component.js";
-export { defaultAnchorByDirection, morphSpringPresets } from "./motion.js";
+export {
+  defaultAnchorByDirection,
+  morphSpringPresets,
+} from "./motion.js";
 export { MorphAnchor } from "./types.js";
 export type {
   ContentOffset,

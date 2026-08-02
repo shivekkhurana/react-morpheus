@@ -18,6 +18,9 @@ export const defaultAnchorByDirection: Record<MorphDirection, MorphAnchor> = {
   left: MorphAnchor.RightMiddle,
 };
 
+// Scale transforms must originate from the same point as the absolute anchor.
+// If these ever disagree, the target layer will grow from one point while the
+// shell is pinned to another, which makes the morph feel like it is sliding.
 const anchorTransformOrigins: Record<MorphAnchor, string> = {
   [MorphAnchor.LeftTop]: "left top",
   [MorphAnchor.LeftMiddle]: "left center",
@@ -93,6 +96,9 @@ const createTargetContentMotion = (spring: Transition): Transition => ({
   top: spring,
 });
 
+// Framer Motion scale values are ratios. When a measured target dimension is
+// temporarily zero during mount, fall back to 1 so we do not create NaN/Infinity
+// transforms and flash a broken frame.
 const safeScale = (from: number, to: number) => (to === 0 ? 1 : from / to);
 
 function getAnchoredPanelPosition(
@@ -139,9 +145,7 @@ function invertPosition(position: PanelPosition): PanelPosition {
 export function getLayerInteractivityProps(
   interactive: boolean,
 ): MorphLayerInteractivityProps {
-  return interactive
-    ? { "aria-hidden": false }
-    : { "aria-hidden": true, inert: true };
+  return interactive ? {} : { inert: true };
 }
 
 export function getMorphMotionState({
