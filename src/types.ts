@@ -131,6 +131,7 @@ export type MorphShellProps = {
 
 export type MorphContentLayersProps = {
   expanded: boolean;
+  settledState: "collapsed" | "expanded" | null;
   collapsedContent: ReactNode;
   expandedContent: ReactNode;
   collapsedLayerSize: PanelSize;

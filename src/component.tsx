@@ -109,6 +109,7 @@ function MorphShell({
 
 function MorphContentLayers({
   expanded,
+  settledState,
   collapsedContent,
   expandedContent,
   collapsedLayerSize,
@@ -140,6 +141,8 @@ function MorphContentLayers({
           opacity: sourceOpacityTransition,
         }}
         style={{
+          display:
+            expanded && settledState === "expanded" ? "none" : undefined,
           width: collapsedLayerSize.width,
           height: collapsedLayerSize.height,
           pointerEvents: expanded ? "none" : "auto",
@@ -164,6 +167,8 @@ function MorphContentLayers({
           opacity: targetOpacityTransition,
         }}
         style={{
+          display:
+            !expanded && settledState === "collapsed" ? "none" : undefined,
           width: expandedLayerSize.width,
           height: expandedLayerSize.height,
           pointerEvents: expanded ? "auto" : "none",
@@ -195,6 +200,9 @@ export function Morpheus({
   const measurements = useMorphMeasurements();
   const [animationEnabled, setAnimationEnabled] = useState(false);
   const [shellOverflowVisible, setShellOverflowVisible] = useState(false);
+  const [settledState, setSettledState] = useState<"collapsed" | "expanded">(
+    expanded ? "expanded" : "collapsed",
+  );
   const hasOpenedRef = useRef(expanded);
   const beforeCloseCalledRef = useRef(false);
 
@@ -264,9 +272,12 @@ export function Morpheus({
                   if (expanded) {
                     hasOpenedRef.current = true;
                     beforeCloseCalledRef.current = false;
+                    setSettledState("expanded");
                     setShellOverflowVisible(true);
                     return;
                   }
+
+                  setSettledState("collapsed");
 
                   if (hasOpenedRef.current) {
                     hasOpenedRef.current = false;
@@ -284,10 +295,12 @@ export function Morpheus({
                   }
 
                   setShellOverflowVisible(false);
+                  setSettledState(expanded ? "collapsed" : "expanded");
                 }}
               >
                 <MorphContentLayers
                   expanded={expanded}
+                  settledState={settledState}
                   collapsedContent={collapsedContent}
                   expandedContent={expandedContent}
                   collapsedLayerSize={motionState.collapsedLayerSize}
