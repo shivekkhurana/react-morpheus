@@ -89,7 +89,7 @@ should run around the closing animation.
 | `anchor` | `MorphAnchor` | Optional | The edge or point that stays visually anchored. |
 | `expanded` | `boolean` | Required | Controlled open state owned by your app. |
 | `onClose` | `() => void` | Optional | Called when the overlay requests closing. Use it to update your controlled open state. |
-| `beforeClose` | `() => void` | Optional | Called immediately before close state is requested. Useful for close-intent side effects. |
+| `beforeClose` | `() => void` | Optional | Called when the closing animation starts, after `expanded` has changed to `false`. Useful for close-intent side effects. |
 | `afterClose` | `() => void` | Optional | Called after the closing animation completes. |
 | `collapsedContent` | `ReactNode` | Required | The source surface Morpheus measures, renders, and uses as the opener. |
 | `expandedContent` | `ReactNode` | Required | The destination surface Morpheus measures and animates into. |
