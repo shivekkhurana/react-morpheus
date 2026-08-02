@@ -1,7 +1,5 @@
-@layer theme, utilities;
-
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css" source(none);
 
 @source "./component.tsx";
 @source "./overlay.tsx";

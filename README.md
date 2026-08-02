@@ -32,16 +32,22 @@ function Example() {
         afterClose={() => console.log("closed")}
         collapsedContent={source}
         expandedContent={<div>Expanded content</div>}
+        overlayZIndex={1000}
       />
     </>
   );
 }
 ```
 
+`overlayZIndex` controls the overlay layer. The expanded morph surface is always
+placed one layer above it so apps can move the whole morphing stack above their
+own chrome. Without this prop, Morpheus uses overlay `49` and surface `50`.
+
 ## Scripts
 
 - `bun run build` builds declarations and bundled ESM output.
-- `bun run tag` creates an annotated git tag for the current package version.
-- `bun run tag:push` pushes tags to `origin`.
-- `bun run deploy:npm` builds and publishes to npm.
-- `bun run release:npm` builds, creates the version tag, and publishes to npm.
+- `bun run check` runs TypeScript without emitting files.
+- `bun run publish:npm` builds and publishes to npm.
+- `bun run release:patch` bumps the patch version, builds, tags, and publishes.
+- `bun run release:minor` bumps the minor version, builds, tags, and publishes.
+- `bun run release:major` bumps the major version, builds, tags, and publishes.

@@ -17,6 +17,7 @@ import type {
 
 const liveSurfaceContentClassName =
   "absolute [&>*:first-child]:!border-transparent [&>*:first-child]:!bg-transparent [&>*:first-child]:!shadow-none";
+const defaultOverlayZIndex = 49;
 
 function MorphMeasurementNodes({
   collapsedRef,
@@ -50,6 +51,7 @@ function MorphShell({
   animatedSize,
   visualStyle,
   overflowVisible,
+  zIndex,
   spring,
   onMorphComplete,
   onMorphStart,
@@ -57,7 +59,7 @@ function MorphShell({
 }: MorphShellProps) {
   return (
     <motion.div
-      className={`absolute shadow-xs ${expanded ? "z-50" : "z-0"}`}
+      className="absolute shadow-xs"
       initial={false}
       animate={{
         width: animatedSize.width,
@@ -70,6 +72,7 @@ function MorphShell({
       onAnimationStart={onMorphStart}
       style={{
         overflow: overflowVisible ? "visible" : "hidden",
+        zIndex: expanded ? zIndex : 0,
       }}
       transition={spring}
     >
@@ -159,12 +162,14 @@ export function Morpheus({
   overlayColor = "#05070a",
   overlayOpacity = 0.54,
   overlayBlur = 0,
+  overlayZIndex = defaultOverlayZIndex,
   spring = defaultPanelSpring,
 }: MorphProps) {
   const measurements = useMorphMeasurements();
   const [animationEnabled, setAnimationEnabled] = useState(false);
   const [shellOverflowVisible, setShellOverflowVisible] = useState(false);
   const hasOpenedRef = useRef(expanded);
+  const surfaceZIndex = overlayZIndex + 1;
 
   useEffect(() => {
     if (!measurements.ready) {
@@ -212,6 +217,7 @@ export function Morpheus({
         color={overlayColor}
         opacity={overlayOpacity}
         blur={overlayBlur}
+        zIndex={overlayZIndex}
       />
       <div className={className} aria-live="polite">
         <MorphMeasurementNodes
@@ -239,6 +245,7 @@ export function Morpheus({
                 animatedSize={motionState.animatedSize}
                 visualStyle={motionState.visualStyle}
                 overflowVisible={overflowVisible}
+                zIndex={surfaceZIndex}
                 spring={motionState.activeSpring}
                 onMorphComplete={() => {
                   if (expanded) {

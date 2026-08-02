@@ -91,6 +91,7 @@ export type MorphProps = {
   overlayColor?: string;
   overlayOpacity?: number;
   overlayBlur?: number;
+  overlayZIndex?: number;
   spring?: Transition;
 };
 
@@ -100,6 +101,7 @@ export type MorphOverlayProps = {
   color: string;
   opacity: number;
   blur: number;
+  zIndex: number;
 };
 
 export type MorphMeasurementNodesProps = {
@@ -115,6 +117,7 @@ export type MorphShellProps = {
   animatedSize: PanelSize;
   visualStyle: PanelVisualStyle;
   overflowVisible: boolean;
+  zIndex: number;
   spring: Transition;
   onMorphComplete: () => void;
   onMorphStart: () => void;

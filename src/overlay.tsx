@@ -20,6 +20,7 @@ export function MorphOverlay({
   color,
   opacity,
   blur,
+  zIndex,
 }: MorphOverlayProps) {
   return (
     <AnimatePresence>
@@ -27,7 +28,7 @@ export function MorphOverlay({
         <motion.button
           type="button"
           aria-label="Close morph"
-          className="fixed inset-0 z-40 cursor-default"
+          className="fixed inset-0 cursor-default"
           initial={{
             opacity: 0,
           }}
@@ -42,6 +43,7 @@ export function MorphOverlay({
             backdropFilter: `blur(${blur}px)`,
             backgroundColor: getOverlayBackgroundColor(color, opacity),
             WebkitBackdropFilter: `blur(${blur}px)`,
+            zIndex,
           }}
           onClick={onCloseIntent}
         />
