@@ -127,7 +127,13 @@ container while animating.
 layer below it so apps can move the whole morphing stack above their own chrome.
 Without this prop, Morpheus uses surface `1000` and overlay `999`.
 
-## Scripts
+## Development
+
+`example.html` is a small local playground for trying Morpheus in a browser
+without setting up an app shell. Use it to check the default interaction,
+directions, anchors, and overlay behavior while changing the component.
+
+### Scripts
 
 - `bun run build` builds declarations, bundled ESM output, and CSS.
 - `bun run check` runs TypeScript without emitting files.
@@ -135,3 +141,12 @@ Without this prop, Morpheus uses surface `1000` and overlay `999`.
 - `bun run release:patch` bumps the patch version, builds, tags, and publishes.
 - `bun run release:minor` bumps the minor version, builds, tags, and publishes.
 - `bun run release:major` bumps the major version, builds, tags, and publishes.
+
+## Credits
+
+Inspired by Family Wallet and Benji Taylor's
+[Family Values](https://benji.org/family-values) post.
+
+## License
+
+Released under the [MIT License](https://github.com/shivekkhurana/react-morpheus/blob/master/LICENSE).
