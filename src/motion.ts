@@ -69,6 +69,7 @@ const sourceContentFade: Transition = {
   duration: 0.12,
   ease: "easeOut",
 };
+const sourceReturnDelay = 0.1;
 const instantTransition: Transition = { duration: 0 };
 
 const createSourceContentMotion = (spring: Transition): Transition => ({
@@ -184,7 +185,13 @@ export function getMorphMotionState({
     ),
     expandedLayerSize,
     sourceGrowthScale: getAxisScale(collapsedLayerSize, expandedLayerSize),
-    sourceOpacityTransition: { ...sourceContentFade },
+    sourceOpacityTransition: {
+      ...sourceContentFade,
+      // On close, the source layer is still being non-uniformly scaled from
+      // the target geometry. Keep it transparent until the spring has brought
+      // it close enough to its natural proportions to avoid a stretched flash.
+      delay: expanded ? 0 : sourceReturnDelay,
+    },
     sourcePosition: expanded
       ? invertPosition(targetPanelPosition)
       : sourcePanelPosition,

@@ -92,7 +92,7 @@ describe("getMorphMotionState", () => {
     ).toBeCloseTo(1);
   });
 
-  test("starts the returning source fade without a delay", () => {
+  test("delays the returning source fade until its proportions recover", () => {
     const state = getMorphMotionState({
       expanded: false,
       anchor: MorphAnchor.BottomMiddle,
@@ -102,7 +102,21 @@ describe("getMorphMotionState", () => {
       expandedSurface: measuredSurface(381, 369),
     });
 
-    expect(state.sourceOpacityTransition.delay).toBeUndefined();
+    expect(state.sourceOpacityTransition.delay).toBe(0.1);
+    expect(state.sourceOpacityTransition.duration).toBe(0.12);
+  });
+
+  test("fades the source out immediately while opening", () => {
+    const state = getMorphMotionState({
+      expanded: true,
+      anchor: MorphAnchor.BottomMiddle,
+      spring,
+      animationEnabled: true,
+      collapsed: measuredSurface(128, 40),
+      expandedSurface: measuredSurface(360, 240),
+    });
+
+    expect(state.sourceOpacityTransition.delay).toBe(0);
     expect(state.sourceOpacityTransition.duration).toBe(0.12);
   });
 });
