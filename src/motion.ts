@@ -2,7 +2,6 @@ import type { Transition } from "framer-motion";
 
 import {
   MorphAnchor,
-  type MorphDirection,
   type MorphLayerInteractivityProps,
   type MorphMotionInput,
   type MorphMotionState,
@@ -10,13 +9,6 @@ import {
   type PanelPosition,
   type PanelSize,
 } from "./types.js";
-
-export const defaultAnchorByDirection: Record<MorphDirection, MorphAnchor> = {
-  top: MorphAnchor.BottomMiddle,
-  right: MorphAnchor.LeftMiddle,
-  bottom: MorphAnchor.TopMiddle,
-  left: MorphAnchor.RightMiddle,
-};
 
 // Scale transforms must originate from the same point as the absolute anchor.
 // If these ever disagree, the target layer will grow from one point while the
@@ -150,7 +142,6 @@ export function getLayerInteractivityProps(
 
 export function getMorphMotionState({
   expanded,
-  direction,
   anchor,
   spring,
   animationEnabled,
@@ -163,10 +154,9 @@ export function getMorphMotionState({
   const visualStyle = expanded
     ? expandedSurface.visualStyle
     : collapsed.visualStyle;
-  const panelAnchor = anchor ?? defaultAnchorByDirection[direction];
   const sourcePanelPosition = { left: 0, top: 0 };
   const targetPanelPosition = getAnchoredPanelPosition(
-    panelAnchor,
+    anchor,
     collapsedLayerSize,
     expandedLayerSize,
   );
@@ -197,7 +187,7 @@ export function getMorphMotionState({
     targetOpacityTransition: { ...contentFade, delay: expanded ? 0.03 : 0 },
     targetPosition: expanded ? sourcePanelPosition : targetPanelPosition,
     targetTransition: createTargetContentMotion(activeSpring),
-    transformOrigin: anchorTransformOrigins[panelAnchor],
+    transformOrigin: anchorTransformOrigins[anchor],
     visualStyle,
   };
 }

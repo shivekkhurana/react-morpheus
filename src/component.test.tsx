@@ -1,0 +1,352 @@
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  mock,
+  test,
+} from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { createElement, forwardRef } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+mock.module("framer-motion", () => ({
+  AnimatePresence: ({ children }: { children: ReactNode }) => children,
+  motion: new Proxy(
+    {},
+    {
+      get: (_target, tag: string) =>
+        forwardRef<
+          HTMLElement,
+          HTMLAttributes<HTMLElement> & Record<string, unknown>
+        >(function MockMotionElement(
+          {
+            animate: _animate,
+            exit: _exit,
+            initial: _initial,
+            onAnimationComplete,
+            transition: _transition,
+            ...props
+          },
+          ref,
+        ) {
+          return createElement(tag, {
+            ...props,
+            onAnimationEnd: onAnimationComplete,
+            ref,
+          });
+        }),
+    },
+  ),
+}));
+
+GlobalRegistrator.register();
+
+const { act, cleanup, fireEvent, render } = await import(
+  "@testing-library/react"
+);
+const { renderToString } = await import("react-dom/server");
+const { Morpheus } = await import("./component.js");
+const { MorphAnchor } = await import("./types.js");
+
+let nextFrameId = 0;
+let frameCallbacks = new Map<number, FrameRequestCallback>();
+let sourceLeft = 100;
+
+function flushAnimationFrame() {
+  const callbacks = [...frameCallbacks.values()];
+  frameCallbacks.clear();
+
+  act(() => {
+    for (const callback of callbacks) {
+      callback(performance.now());
+    }
+  });
+}
+
+function getPortalShell() {
+  return document.querySelector<HTMLElement>("[data-morpheus-portal-shell]");
+}
+
+function getInlineSource() {
+  return document.querySelector<HTMLElement>("[data-morpheus-inline-source]");
+}
+
+function renderMorph({
+  expanded = false,
+  beforeClose,
+  afterClose,
+}: {
+  expanded?: boolean;
+  beforeClose?: () => void;
+  afterClose?: () => void;
+} = {}) {
+  const view = (isExpanded: boolean) => (
+    <Morpheus
+      anchor={MorphAnchor.TopMiddle}
+      expanded={isExpanded}
+      beforeClose={beforeClose}
+      afterClose={afterClose}
+      collapsedContent={<button type="button">Open</button>}
+      expandedContent={<section>Target</section>}
+    />
+  );
+  const result = render(view(expanded));
+
+  return {
+    ...result,
+    setExpanded(isExpanded: boolean) {
+      result.rerender(view(isExpanded));
+    },
+  };
+}
+
+function finishOpening() {
+  flushAnimationFrame();
+  const shell = getPortalShell();
+
+  expect(shell?.dataset.morpheusPhase).toBe("opening");
+  fireEvent.animationEnd(shell!);
+  expect(getPortalShell()?.dataset.morpheusPhase).toBe("expanded");
+}
+
+beforeAll(() => {
+  Object.defineProperties(HTMLElement.prototype, {
+    offsetWidth: {
+      configurable: true,
+      get() {
+        return this.tagName === "SECTION" ? 400 : 120;
+      },
+    },
+    offsetHeight: {
+      configurable: true,
+      get() {
+        return this.tagName === "SECTION" ? 300 : 48;
+      },
+    },
+    scrollWidth: {
+      configurable: true,
+      get() {
+        return this.tagName === "SECTION" ? 400 : 120;
+      },
+    },
+    scrollHeight: {
+      configurable: true,
+      get() {
+        return this.tagName === "SECTION" ? 300 : 48;
+      },
+    },
+  });
+  Object.defineProperties(document.documentElement, {
+    clientWidth: { configurable: true, value: 1024 },
+    clientHeight: { configurable: true, value: 768 },
+  });
+  HTMLElement.prototype.getBoundingClientRect =
+    function getBoundingClientRect() {
+      const width = this.tagName === "SECTION" ? 400 : 120;
+      const height = this.tagName === "SECTION" ? 300 : 48;
+
+      return {
+        bottom: 200 + height,
+        height,
+        left: sourceLeft,
+        right: sourceLeft + width,
+        top: 200,
+        width,
+        x: sourceLeft,
+        y: 200,
+        toJSON: () => ({}),
+      };
+    };
+  globalThis.ResizeObserver = class ResizeObserver {
+    disconnect() {}
+    observe() {}
+    unobserve() {}
+  };
+});
+
+beforeEach(() => {
+  nextFrameId = 0;
+  frameCallbacks = new Map();
+  sourceLeft = 100;
+  globalThis.requestAnimationFrame = (callback) => {
+    const frameId = ++nextFrameId;
+    frameCallbacks.set(frameId, callback);
+    return frameId;
+  };
+  globalThis.cancelAnimationFrame = (frameId) => {
+    frameCallbacks.delete(frameId);
+  };
+});
+
+afterEach(() => {
+  cleanup();
+  frameCallbacks.clear();
+});
+
+describe("Morpheus SSR", () => {
+  test.each([false, true])(
+    "renders without resolving document when expanded=%s",
+    (expanded) => {
+      const documentDescriptor = Object.getOwnPropertyDescriptor(
+        globalThis,
+        "document",
+      );
+      Reflect.deleteProperty(globalThis, "document");
+
+      try {
+        expect(() =>
+          renderToString(
+            <Morpheus
+              anchor={MorphAnchor.TopMiddle}
+              expanded={expanded}
+              collapsedContent={<button type="button">Open</button>}
+              expandedContent={<section>Target</section>}
+            />,
+          ),
+        ).not.toThrow();
+      } finally {
+        if (documentDescriptor) {
+          Object.defineProperty(globalThis, "document", documentDescriptor);
+        }
+      }
+    },
+  );
+});
+
+describe("Morpheus portal lifecycle", () => {
+  test("keeps the portal above a visible inline source for a painted handoff", () => {
+    const afterClose = mock();
+    const result = renderMorph({ afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    result.setExpanded(false);
+
+    const closingShell = getPortalShell();
+    expect(closingShell?.dataset.morpheusPhase).toBe("closing");
+    expect(getInlineSource()?.style.visibility).toBe("hidden");
+
+    fireEvent.animationEnd(closingShell!);
+
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("handoff");
+    expect(getPortalShell()?.style.zIndex).toBe("1000");
+    expect(getPortalShell()?.hasAttribute("inert")).toBe(true);
+    expect(getPortalShell()?.getAttribute("aria-hidden")).toBeNull();
+    expect(getPortalShell()?.style.pointerEvents).toBe("none");
+    expect(getInlineSource()?.style.visibility).toBe("");
+    expect(getInlineSource()?.hasAttribute("inert")).toBe(false);
+    expect(getInlineSource()?.getAttribute("aria-hidden")).toBeNull();
+    expect(afterClose).not.toHaveBeenCalled();
+
+    flushAnimationFrame();
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("handoff");
+    expect(afterClose).not.toHaveBeenCalled();
+
+    flushAnimationFrame();
+    expect(getPortalShell()).toBeNull();
+    expect(afterClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("uses inert instead of aria-hidden while the inline source is hidden", () => {
+    const result = renderMorph();
+
+    result.setExpanded(true);
+
+    expect(getInlineSource()?.hasAttribute("inert")).toBe(true);
+    expect(getInlineSource()?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  test("rapid reopen during closing keeps the portal and interrupts completion", () => {
+    const beforeClose = mock();
+    const afterClose = mock();
+    const result = renderMorph({ beforeClose, afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    result.setExpanded(false);
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("closing");
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+
+    result.setExpanded(true);
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("opening");
+    flushAnimationFrame();
+    fireEvent.animationEnd(getPortalShell()!);
+
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("expanded");
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+
+  test("rapid reopen during handoff cancels portal removal", () => {
+    const afterClose = mock();
+    const result = renderMorph({ afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    result.setExpanded(false);
+    fireEvent.animationEnd(getPortalShell()!);
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("handoff");
+
+    result.setExpanded(true);
+    flushAnimationFrame();
+    flushAnimationFrame();
+
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("opening");
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+
+  test("unmount cancels pending handoff frames", () => {
+    const afterClose = mock();
+    const result = renderMorph({ afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    result.setExpanded(false);
+    fireEvent.animationEnd(getPortalShell()!);
+    expect(frameCallbacks.size).toBe(1);
+
+    result.unmount();
+
+    expect(frameCallbacks.size).toBe(0);
+    flushAnimationFrame();
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+
+  test("beforeClose and afterClose fire exactly once for a completed close", () => {
+    const beforeClose = mock();
+    const afterClose = mock();
+    const result = renderMorph({ beforeClose, afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    result.setExpanded(false);
+    result.setExpanded(false);
+    fireEvent.animationEnd(getPortalShell()!);
+    fireEvent.animationEnd(getPortalShell()!);
+    flushAnimationFrame();
+    flushAnimationFrame();
+
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+    expect(afterClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("geometry-only animation callbacks do not change the expanded phase", () => {
+    const beforeClose = mock();
+    const afterClose = mock();
+    const result = renderMorph({ beforeClose, afterClose });
+
+    result.setExpanded(true);
+    finishOpening();
+    sourceLeft = 180;
+    act(() => window.dispatchEvent(new Event("resize")));
+    flushAnimationFrame();
+
+    const shell = getPortalShell();
+    fireEvent.animationStart(shell!);
+    fireEvent.animationEnd(shell!);
+
+    expect(getPortalShell()?.dataset.morpheusPhase).toBe("expanded");
+    expect(beforeClose).not.toHaveBeenCalled();
+    expect(afterClose).not.toHaveBeenCalled();
+  });
+});

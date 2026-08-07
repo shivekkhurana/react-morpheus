@@ -1,5 +1,14 @@
 import { motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 
 import { useMorphMeasurements } from "./measurement.js";
 import {
@@ -9,36 +18,58 @@ import {
 } from "./motion.js";
 import { MorphOverlay } from "./overlay.js";
 import {
+  getAnchoredTargetRect,
+  getBoundedPanelSize,
+  getPortalLayerPositions,
+  type ViewportBounds,
+} from "./placement.js";
+import {
   type MorphContentLayersProps,
   type MorphMeasurementNodesProps,
   type MorphProps,
   type MorphShellProps,
+  type PanelRect,
+  type PanelVisualStyle,
 } from "./types.js";
 
-/*
- * Morpheus
- *
- * A reusable two-state panel that visually morphs a compact source UI into a
- * larger target UI. The caller owns the state with `expanded`, provides the two
- * pieces of content, and Morpheus measures both states automatically.
- * `direction` gives a sensible default hinge point, while `anchor` can override
- * the exact point that stays visually pinned during the morph.
- * `className` customizes only the outer host's layout participation, such as
- * opting a responsive demo into full width. It should not be required for core
- * morph behavior, anchoring, measurement, layering, or nesting.
- *
- * The important API rule is that `collapsedContent` and `expandedContent` are
- * rendered as separate layers. They are not the same DOM tree being resized.
- * This lets each state keep its own markup and layout while the component
- * handles the transition between them.
- *
- * Nested Morpheus instances are supported without caller staging wrappers. A
- * shell clips its own contents while it is morphing so the rounded surface stays
- * coherent, then releases overflow once expanded so child morphs can grow
- * beyond the parent surface.
- */
-
 const liveSurfaceContentClassName = "rmorph:absolute";
+const MorphMeasurementContext = createContext(false);
+
+type PortalGeometry = {
+  source: PanelRect;
+  target: PanelRect;
+};
+
+type PortalLifecyclePhase =
+  | "collapsed"
+  | "opening"
+  | "expanded"
+  | "closing"
+  | "handoff";
+
+function mergeClassNames(...classNames: Array<string | undefined>) {
+  return classNames.filter(Boolean).join(" ");
+}
+
+function getViewportBounds(): ViewportBounds {
+  const viewport = window.visualViewport;
+
+  if (viewport) {
+    return {
+      left: viewport.offsetLeft,
+      top: viewport.offsetTop,
+      width: viewport.width,
+      height: viewport.height,
+    };
+  }
+
+  return {
+    left: 0,
+    top: 0,
+    width: document.documentElement.clientWidth,
+    height: document.documentElement.clientHeight,
+  };
+}
 
 function MorphMeasurementNodes({
   collapsedRef,
@@ -46,28 +77,35 @@ function MorphMeasurementNodes({
   collapsedContent,
   expandedContent,
 }: MorphMeasurementNodesProps) {
+  const measurementStyle = {
+    overflow: "clip",
+  } as const;
+
   return (
-    <>
+    <MorphMeasurementContext.Provider value>
       {/*
         These hidden copies intentionally render both states so Morpheus can
         measure source/target dimensions and visual style while keeping a simple
-        caller API.
+        caller API. This means content may mount more than once; callers should
+        keep render-time work pure and make effects safe to mount repeatedly.
       */}
       <div
         ref={collapsedRef}
-        aria-hidden="true"
+        inert
         className="rmorph:invisible rmorph:absolute rmorph:inset-x-0 rmorph:top-0 rmorph:pointer-events-none"
+        style={measurementStyle}
       >
         {collapsedContent}
       </div>
       <div
         ref={expandedRef}
-        aria-hidden="true"
+        inert
         className="rmorph:invisible rmorph:absolute rmorph:inset-x-0 rmorph:top-0 rmorph:pointer-events-none"
+        style={measurementStyle}
       >
         {expandedContent}
       </div>
-    </>
+    </MorphMeasurementContext.Provider>
   );
 }
 
@@ -82,10 +120,11 @@ function MorphShell({
   onMorphComplete,
   onMorphStart,
   children,
+  className,
 }: MorphShellProps) {
   return (
     <motion.div
-      className="rmorph:absolute rmorph:shadow-xs"
+      className={mergeClassNames("rmorph:absolute rmorph:shadow-xs", className)}
       initial={false}
       animate={{
         width: animatedSize.width,
@@ -99,6 +138,66 @@ function MorphShell({
       style={{
         overflow: overflowVisible ? "visible" : "hidden",
         zIndex: expanded ? zIndex : 0,
+      }}
+      transition={spring}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function PortalMorphShell({
+  expanded,
+  lifecyclePhase,
+  geometry,
+  collapsedVisualStyle,
+  expandedVisualStyle,
+  overflow,
+  zIndex,
+  spring,
+  onMorphComplete,
+  onMorphStart,
+  children,
+  className,
+}: {
+  expanded: boolean;
+  lifecyclePhase: PortalLifecyclePhase;
+  geometry: PortalGeometry;
+  collapsedVisualStyle: PanelVisualStyle;
+  expandedVisualStyle: PanelVisualStyle;
+  overflow: "auto" | "hidden" | "visible";
+  zIndex: number;
+  spring: MorphShellProps["spring"];
+  onMorphComplete: () => void;
+  onMorphStart?: () => void;
+  children: MorphShellProps["children"];
+  className?: string | undefined;
+}) {
+  const rect = expanded ? geometry.target : geometry.source;
+  const visualStyle = expanded ? expandedVisualStyle : collapsedVisualStyle;
+
+  return (
+    <motion.div
+      data-morpheus-portal-shell=""
+      data-morpheus-phase={lifecyclePhase}
+      inert={lifecyclePhase === "handoff" || undefined}
+      className={mergeClassNames("rmorph:fixed rmorph:shadow-xs", className)}
+      initial={false}
+      animate={{
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        backgroundColor: visualStyle.backgroundColor,
+        borderRadius: visualStyle.borderRadius,
+      }}
+      onAnimationComplete={onMorphComplete}
+      {...(onMorphStart ? { onAnimationStart: onMorphStart } : {})}
+      style={{
+        overflow,
+        overscrollBehavior: "contain",
+        pointerEvents: lifecyclePhase === "handoff" ? "none" : undefined,
+        zIndex,
       }}
       transition={spring}
     >
@@ -141,8 +240,7 @@ function MorphContentLayers({
           opacity: sourceOpacityTransition,
         }}
         style={{
-          display:
-            expanded && settledState === "expanded" ? "none" : undefined,
+          display: expanded && settledState === "expanded" ? "none" : undefined,
           width: collapsedLayerSize.width,
           height: collapsedLayerSize.height,
           pointerEvents: expanded ? "none" : "auto",
@@ -181,8 +279,40 @@ function MorphContentLayers({
   );
 }
 
-export function Morpheus({
-  direction,
+function MeasurementTreePlaceholder({
+  className,
+  collapsedContent,
+}: Pick<MorphProps, "className" | "collapsedContent">) {
+  return (
+    <div className={className}>
+      <div className="rmorph:relative rmorph:mx-auto rmorph:block rmorph:w-fit rmorph:align-top">
+        <div className="rmorph:inline-block rmorph:align-top">
+          {collapsedContent}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Morpheus(props: MorphProps) {
+  const insideMeasurementTree = useContext(MorphMeasurementContext);
+
+  if (insideMeasurementTree) {
+    return (
+      <MeasurementTreePlaceholder
+        className={
+          props.className ??
+          "rmorph:relative rmorph:inline-block rmorph:align-top"
+        }
+        collapsedContent={props.collapsedContent}
+      />
+    );
+  }
+
+  return <MorpheusRoot {...props} />;
+}
+
+function MorpheusRoot({
   anchor,
   expanded,
   onClose,
@@ -191,6 +321,9 @@ export function Morpheus({
   collapsedContent,
   expandedContent,
   className = "rmorph:relative rmorph:inline-block rmorph:align-top",
+  shellClassName,
+  portalContainer,
+  viewportPadding = 16,
   overlayColor = "#05070a",
   overlayOpacity = 0.54,
   overlayBlur = 0,
@@ -198,13 +331,57 @@ export function Morpheus({
   spring = defaultPanelSpring,
 }: MorphProps) {
   const measurements = useMorphMeasurements();
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [defaultPortalContainer, setDefaultPortalContainer] =
+    useState<HTMLElement | null>(null);
   const [animationEnabled, setAnimationEnabled] = useState(false);
   const [shellOverflowVisible, setShellOverflowVisible] = useState(false);
-  const [settledState, setSettledState] = useState<"collapsed" | "expanded">(
+  const [inlineSettledState, setInlineSettledState] = useState<
+    "collapsed" | "expanded"
+  >(expanded ? "expanded" : "collapsed");
+  const [portalPhase, setPortalPhase] = useState<PortalLifecyclePhase>(
     expanded ? "expanded" : "collapsed",
+  );
+  const [portalVisualExpanded, setPortalVisualExpanded] = useState(expanded);
+  const [portalGeometry, setPortalGeometry] = useState<PortalGeometry | null>(
+    null,
   );
   const hasOpenedRef = useRef(expanded);
   const beforeCloseCalledRef = useRef(false);
+  const beforeCloseRef = useRef(beforeClose);
+  const afterCloseRef = useRef(afterClose);
+  const previousExpandedRef = useRef(expanded);
+  const portalStartFrameRef = useRef<number | null>(null);
+  const handoffFirstFrameRef = useRef<number | null>(null);
+  const handoffSecondFrameRef = useRef<number | null>(null);
+  const portalPhaseRef = useRef(portalPhase);
+  const expandedRef = useRef(expanded);
+
+  portalPhaseRef.current = portalPhase;
+  expandedRef.current = expanded;
+  beforeCloseRef.current = beforeClose;
+  afterCloseRef.current = afterClose;
+
+  const cancelPortalFrames = useCallback(() => {
+    if (portalStartFrameRef.current !== null) {
+      cancelAnimationFrame(portalStartFrameRef.current);
+      portalStartFrameRef.current = null;
+    }
+    if (handoffFirstFrameRef.current !== null) {
+      cancelAnimationFrame(handoffFirstFrameRef.current);
+      handoffFirstFrameRef.current = null;
+    }
+    if (handoffSecondFrameRef.current !== null) {
+      cancelAnimationFrame(handoffSecondFrameRef.current);
+      handoffSecondFrameRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (portalContainer === undefined) {
+      setDefaultPortalContainer(document.body);
+    }
+  }, [portalContainer]);
 
   useEffect(() => {
     if (!measurements.ready) {
@@ -216,112 +393,417 @@ export function Morpheus({
     return () => cancelAnimationFrame(frame);
   }, [measurements.ready]);
 
-  const motionState = getMorphMotionState({
+  const resolvedPortalContainer =
+    portalContainer === undefined ? defaultPortalContainer : portalContainer;
+  const portalEnabled = resolvedPortalContainer !== null;
+  const panelAnchor = anchor;
+
+  const updatePortalGeometry = useCallback(() => {
+    const sourceElement = anchorRef.current;
+
+    if (!sourceElement || !measurements.ready) {
+      return;
+    }
+
+    const sourceBounds = sourceElement.getBoundingClientRect();
+    const source: PanelRect = {
+      left: sourceBounds.left,
+      top: sourceBounds.top,
+      width: sourceBounds.width,
+      height: sourceBounds.height,
+    };
+    const viewport = getViewportBounds();
+    const targetSize = getBoundedPanelSize(
+      measurements.expanded.size,
+      viewport,
+      viewportPadding,
+    );
+    const target = getAnchoredTargetRect(
+      panelAnchor,
+      source,
+      targetSize,
+      viewport,
+      viewportPadding,
+    );
+
+    setPortalGeometry((current) => {
+      if (
+        current?.source.left === source.left &&
+        current.source.top === source.top &&
+        current.source.width === source.width &&
+        current.source.height === source.height &&
+        current.target.left === target.left &&
+        current.target.top === target.top &&
+        current.target.width === target.width &&
+        current.target.height === target.height
+      ) {
+        return current;
+      }
+
+      return { source, target };
+    });
+  }, [
+    measurements.expanded.size,
+    measurements.ready,
+    panelAnchor,
+    viewportPadding,
+  ]);
+
+  useLayoutEffect(() => {
+    if (!portalEnabled || !measurements.ready) {
+      return;
+    }
+
+    const expandedChanged = previousExpandedRef.current !== expanded;
+    previousExpandedRef.current = expanded;
+    updatePortalGeometry();
+
+    if (!expandedChanged) {
+      return;
+    }
+
+    cancelPortalFrames();
+
+    if (expanded) {
+      setPortalPhase("opening");
+      setPortalVisualExpanded(false);
+
+      portalStartFrameRef.current = requestAnimationFrame(() => {
+        portalStartFrameRef.current = null;
+
+        if (!expandedRef.current || portalPhaseRef.current !== "opening") {
+          return;
+        }
+
+        setPortalVisualExpanded(true);
+      });
+      return;
+    }
+
+    if (
+      portalPhaseRef.current !== "collapsed" &&
+      portalPhaseRef.current !== "closing"
+    ) {
+      setPortalPhase("closing");
+      setPortalVisualExpanded(false);
+
+      if (hasOpenedRef.current && !beforeCloseCalledRef.current) {
+        beforeCloseCalledRef.current = true;
+        beforeCloseRef.current?.();
+      }
+    }
+  }, [
+    cancelPortalFrames,
     expanded,
-    direction,
+    measurements.ready,
+    portalEnabled,
+    updatePortalGeometry,
+  ]);
+
+  useLayoutEffect(() => {
+    if (portalPhase !== "handoff" || expanded) {
+      return;
+    }
+
+    handoffFirstFrameRef.current = requestAnimationFrame(() => {
+      handoffFirstFrameRef.current = null;
+
+      if (expandedRef.current || portalPhaseRef.current !== "handoff") {
+        return;
+      }
+
+      handoffSecondFrameRef.current = requestAnimationFrame(() => {
+        handoffSecondFrameRef.current = null;
+
+        if (expandedRef.current || portalPhaseRef.current !== "handoff") {
+          return;
+        }
+
+        setPortalPhase("collapsed");
+        setPortalGeometry(null);
+
+        if (hasOpenedRef.current) {
+          hasOpenedRef.current = false;
+          afterCloseRef.current?.();
+        }
+      });
+    });
+
+    return cancelPortalFrames;
+  }, [cancelPortalFrames, expanded, portalPhase]);
+
+  useEffect(() => {
+    if (!portalEnabled || portalPhase === "collapsed" || !measurements.ready) {
+      return;
+    }
+
+    let frame: number | null = null;
+    const scheduleUpdate = () => {
+      if (frame !== null) {
+        return;
+      }
+
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        updatePortalGeometry();
+      });
+    };
+    const observer = new ResizeObserver(scheduleUpdate);
+
+    if (anchorRef.current) {
+      observer.observe(anchorRef.current);
+    }
+
+    window.addEventListener("scroll", scheduleUpdate, true);
+    window.addEventListener("resize", scheduleUpdate);
+    window.visualViewport?.addEventListener("resize", scheduleUpdate);
+    window.visualViewport?.addEventListener("scroll", scheduleUpdate);
+
+    return () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+      }
+      observer.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate, true);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.visualViewport?.removeEventListener("resize", scheduleUpdate);
+      window.visualViewport?.removeEventListener("scroll", scheduleUpdate);
+    };
+  }, [measurements.ready, portalEnabled, portalPhase, updatePortalGeometry]);
+
+  useEffect(() => cancelPortalFrames, [cancelPortalFrames]);
+
+  const motionState = getMorphMotionState({
+    expanded: portalEnabled ? portalVisualExpanded : expanded,
     anchor,
     spring,
     animationEnabled,
     collapsed: measurements.collapsed,
     expandedSurface: measurements.expanded,
   });
-  const overflowVisible = expanded && shellOverflowVisible;
   const shouldRenderStaticSource = !measurements.ready && !expanded;
+  const portalPresent = portalPhase !== "collapsed";
+  const portalIsRendered =
+    portalEnabled &&
+    portalPresent &&
+    portalGeometry !== null &&
+    resolvedPortalContainer !== null;
+  // TODO: Initially expanded SSR/hydration may briefly show the collapsed
+  // source before portal geometry is ready. Verify the flash in a real browser
+  // before deciding whether to hide it eagerly or preserve the fallback.
+  const inlineSourceHidden = portalIsRendered && portalPhase !== "handoff";
+  const portalSettledState: "collapsed" | "expanded" =
+    portalPhase === "expanded" || portalPhase === "closing"
+      ? "expanded"
+      : "collapsed";
+  const portalTargetIsBounded =
+    portalGeometry !== null &&
+    (portalGeometry.target.width < measurements.expanded.size.width ||
+      portalGeometry.target.height < measurements.expanded.size.height);
+
+  const contentLayers = (
+    surfaceExpanded: boolean,
+    settledState: "collapsed" | "expanded",
+    portalMode = false,
+  ) => {
+    const layerPositions =
+      portalMode && portalGeometry
+        ? getPortalLayerPositions(
+            surfaceExpanded,
+            portalGeometry.source,
+            portalGeometry.target,
+          )
+        : {
+            sourcePosition: motionState.sourcePosition,
+            targetPosition: motionState.targetPosition,
+          };
+
+    return (
+      <MorphContentLayers
+        expanded={surfaceExpanded}
+        settledState={settledState}
+        collapsedContent={collapsedContent}
+        expandedContent={expandedContent}
+        collapsedLayerSize={motionState.collapsedLayerSize}
+        expandedLayerSize={motionState.expandedLayerSize}
+        sourcePosition={layerPositions.sourcePosition}
+        targetPosition={layerPositions.targetPosition}
+        sourceGrowthScale={motionState.sourceGrowthScale}
+        collapsedToExpandedScale={motionState.collapsedToExpandedScale}
+        transformOrigin={motionState.transformOrigin}
+        sourceTransition={motionState.sourceTransition}
+        sourceOpacityTransition={motionState.sourceOpacityTransition}
+        targetTransition={motionState.targetTransition}
+        targetOpacityTransition={motionState.targetOpacityTransition}
+      />
+    );
+  };
+
+  const measurementNodes = (
+    <MorphMeasurementNodes
+      collapsedRef={measurements.collapsedRef}
+      expandedRef={measurements.expandedRef}
+      collapsedContent={collapsedContent}
+      expandedContent={expandedContent}
+    />
+  );
+
+  if (!portalEnabled && portalContainer === null) {
+    const overflowVisible = expanded && shellOverflowVisible;
+
+    return (
+      <>
+        <MorphOverlay
+          expanded={expanded}
+          onClose={onClose}
+          color={overlayColor}
+          opacity={overlayOpacity}
+          blur={overlayBlur}
+          zIndex={zIndex}
+        />
+        <div className={className} aria-live="polite">
+          {measurementNodes}
+          <div className="rmorph:relative rmorph:mx-auto rmorph:block rmorph:w-fit rmorph:align-top">
+            {shouldRenderStaticSource ? (
+              <div className="rmorph:inline-block rmorph:align-top">
+                {collapsedContent}
+              </div>
+            ) : (
+              <>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    visibility: "hidden",
+                    width: motionState.collapsedLayerSize.width,
+                    height: motionState.collapsedLayerSize.height,
+                  }}
+                />
+                <MorphShell
+                  expanded={expanded}
+                  position={motionState.anchorPosition}
+                  animatedSize={motionState.animatedSize}
+                  visualStyle={motionState.visualStyle}
+                  overflowVisible={overflowVisible}
+                  zIndex={zIndex}
+                  spring={motionState.activeSpring}
+                  className={shellClassName}
+                  onMorphComplete={() => {
+                    if (expanded) {
+                      hasOpenedRef.current = true;
+                      beforeCloseCalledRef.current = false;
+                      setInlineSettledState("expanded");
+                      setShellOverflowVisible(true);
+                      return;
+                    }
+
+                    setInlineSettledState("collapsed");
+                    if (hasOpenedRef.current) {
+                      hasOpenedRef.current = false;
+                      afterClose?.();
+                    }
+                  }}
+                  onMorphStart={() => {
+                    if (
+                      !expanded &&
+                      hasOpenedRef.current &&
+                      !beforeCloseCalledRef.current
+                    ) {
+                      beforeCloseCalledRef.current = true;
+                      beforeClose?.();
+                    }
+                    setShellOverflowVisible(false);
+                    setInlineSettledState(expanded ? "collapsed" : "expanded");
+                  }}
+                >
+                  {contentLayers(expanded, inlineSettledState)}
+                </MorphShell>
+              </>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
-      <MorphOverlay
-        expanded={expanded}
-        onClose={onClose}
-        color={overlayColor}
-        opacity={overlayOpacity}
-        blur={overlayBlur}
-        zIndex={zIndex}
-      />
       <div className={className} aria-live="polite">
-        <MorphMeasurementNodes
-          collapsedRef={measurements.collapsedRef}
-          expandedRef={measurements.expandedRef}
-          collapsedContent={collapsedContent}
-          expandedContent={expandedContent}
-        />
+        {measurementNodes}
         <div className="rmorph:relative rmorph:mx-auto rmorph:block rmorph:w-fit rmorph:align-top">
-          {shouldRenderStaticSource ? (
-            <div className="rmorph:inline-block rmorph:align-top">
-              {collapsedContent}
-            </div>
-          ) : (
+          <div
+            ref={anchorRef}
+            data-morpheus-inline-source=""
+            {...getLayerInteractivityProps(!inlineSourceHidden)}
+            className={mergeClassNames(
+              "rmorph:inline-block rmorph:align-top rmorph:shadow-xs",
+              shellClassName,
+            )}
+            style={{
+              visibility: inlineSourceHidden ? "hidden" : undefined,
+              pointerEvents: inlineSourceHidden ? "none" : undefined,
+            }}
+          >
+            {collapsedContent}
+          </div>
+        </div>
+      </div>
+
+      {portalIsRendered && portalGeometry && resolvedPortalContainer
+        ? createPortal(
             <>
-              <div
-                aria-hidden="true"
-                style={{
-                  visibility: "hidden",
-                  width: motionState.collapsedLayerSize.width,
-                  height: motionState.collapsedLayerSize.height,
-                }}
-              />
-              <MorphShell
+              <MorphOverlay
                 expanded={expanded}
-                position={motionState.anchorPosition}
-                animatedSize={motionState.animatedSize}
-                visualStyle={motionState.visualStyle}
-                overflowVisible={overflowVisible}
+                onClose={onClose}
+                color={overlayColor}
+                opacity={overlayOpacity}
+                blur={overlayBlur}
+                zIndex={zIndex}
+              />
+              <PortalMorphShell
+                expanded={portalVisualExpanded}
+                lifecyclePhase={portalPhase}
+                geometry={portalGeometry}
+                collapsedVisualStyle={measurements.collapsed.visualStyle}
+                expandedVisualStyle={measurements.expanded.visualStyle}
+                overflow={
+                  portalPhase === "expanded"
+                    ? portalTargetIsBounded
+                      ? "auto"
+                      : "visible"
+                    : "hidden"
+                }
                 zIndex={zIndex}
                 spring={motionState.activeSpring}
+                className={shellClassName}
+                // Framer also completes geometry-only animations, so phase
+                // guards keep those updates lifecycle-neutral.
                 onMorphComplete={() => {
-                  if (expanded) {
+                  if (
+                    expandedRef.current &&
+                    portalPhaseRef.current === "opening" &&
+                    portalVisualExpanded
+                  ) {
                     hasOpenedRef.current = true;
                     beforeCloseCalledRef.current = false;
-                    setSettledState("expanded");
-                    setShellOverflowVisible(true);
+                    setPortalPhase("expanded");
                     return;
                   }
 
-                  setSettledState("collapsed");
-
-                  if (hasOpenedRef.current) {
-                    hasOpenedRef.current = false;
-                    afterClose?.();
-                  }
-                }}
-                onMorphStart={() => {
                   if (
-                    !expanded &&
-                    hasOpenedRef.current &&
-                    !beforeCloseCalledRef.current
+                    !expandedRef.current &&
+                    portalPhaseRef.current === "closing" &&
+                    !portalVisualExpanded
                   ) {
-                    beforeCloseCalledRef.current = true;
-                    beforeClose?.();
+                    setPortalPhase("handoff");
                   }
-
-                  setShellOverflowVisible(false);
-                  setSettledState(expanded ? "collapsed" : "expanded");
                 }}
               >
-                <MorphContentLayers
-                  expanded={expanded}
-                  settledState={settledState}
-                  collapsedContent={collapsedContent}
-                  expandedContent={expandedContent}
-                  collapsedLayerSize={motionState.collapsedLayerSize}
-                  expandedLayerSize={motionState.expandedLayerSize}
-                  sourcePosition={motionState.sourcePosition}
-                  targetPosition={motionState.targetPosition}
-                  sourceGrowthScale={motionState.sourceGrowthScale}
-                  collapsedToExpandedScale={
-                    motionState.collapsedToExpandedScale
-                  }
-                  transformOrigin={motionState.transformOrigin}
-                  sourceTransition={motionState.sourceTransition}
-                  sourceOpacityTransition={motionState.sourceOpacityTransition}
-                  targetTransition={motionState.targetTransition}
-                  targetOpacityTransition={motionState.targetOpacityTransition}
-                />
-              </MorphShell>
-            </>
-          )}
-        </div>
-      </div>
+                {contentLayers(portalVisualExpanded, portalSettledState, true)}
+              </PortalMorphShell>
+            </>,
+            resolvedPortalContainer,
+          )
+        : null}
     </>
   );
 }

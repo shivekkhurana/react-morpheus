@@ -52,7 +52,6 @@ function Example() {
 
   return (
     <Morpheus
-      direction="bottom"
       anchor={MorphAnchor.TopMiddle}
       expanded={expanded}
       onClose={() => setExpanded(false)}
@@ -60,6 +59,7 @@ function Example() {
       overlayOpacity={0.18}
       overlayBlur={3}
       overlayZIndex={1200}
+      viewportPadding={16}
       spring={morphSpringPresets.smooth}
       collapsedContent={source}
       expandedContent={
@@ -85,8 +85,7 @@ should run around the closing animation.
 
 | Prop | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `direction` | `"top" \| "right" \| "bottom" \| "left"` | Required | Where the panel opens from. Also chooses the default anchor when `anchor` is omitted. |
-| `anchor` | `MorphAnchor` | Optional | The edge or point that stays visually anchored. |
+| `anchor` | `MorphAnchor` | Required | The edge or point that stays visually anchored. |
 | `expanded` | `boolean` | Required | Controlled open state owned by your app. |
 | `onClose` | `() => void` | Optional | Called when the overlay requests closing. Use it to update your controlled open state. |
 | `beforeClose` | `() => void` | Optional | Called when the closing animation starts, after `expanded` has changed to `false`. Useful for close-intent side effects. |
@@ -94,6 +93,9 @@ should run around the closing animation.
 | `collapsedContent` | `ReactNode` | Required | The source surface Morpheus measures, renders, and uses as the opener. |
 | `expandedContent` | `ReactNode` | Required | The destination surface Morpheus measures and animates into. |
 | `className` | `string` | Optional | Classes applied to the root wrapper. Useful for block layout and responsive width constraints. |
+| `shellClassName` | `string` | Optional | Classes applied directly to the animated shell, including when it is portalled. |
+| `portalContainer` | `HTMLElement \| null` | Optional | Portal root for the expanded surface. Defaults to `document.body` after mount; pass `null` for legacy inline rendering. |
+| `viewportPadding` | `number` | Optional | Minimum viewport gutter for the expanded shell. Defaults to `16`. |
 | `overlayColor` | `string` | Optional | Backdrop color shown while expanded. |
 | `overlayOpacity` | `number` | Optional | Backdrop opacity from `0` to `1`. |
 | `overlayBlur` | `number` | Optional | Backdrop blur in pixels. |
@@ -116,14 +118,19 @@ upward; middle anchors feel better for centered inspectors or command surfaces.
 
 ### Parent Container Overflow
 
-Do not place Morpheus inside a container that clips overflow, such as
-`overflow: hidden`, `overflow: clip`, or scroll containers. The expanded surface
-is positioned from the local source element and can extend outside its original
-container while animating.
+Expanded surfaces and their overlays portal to `document.body` by default, so
+they can escape clipped, transformed, and independently stacked ancestors. The
+collapsed source remains in its original layout position. Pass another
+document-level `portalContainer` when needed, or `null` to opt into the legacy
+inline behavior.
+
+Targets are clamped to the viewport using `viewportPadding`. When their natural
+size is larger than the available viewport, the shell stays bounded and becomes
+scrollable after the opening animation settles.
 
 ### Stacking
 
-`overlayZIndex` controls the expanded morph surface. The overlay renders one
+`overlayZIndex` controls the portalled expanded surface. The overlay renders one
 layer below it so apps can move the whole morphing stack above their own chrome.
 Without this prop, Morpheus uses surface `1000` and overlay `999`.
 
@@ -131,7 +138,7 @@ Without this prop, Morpheus uses surface `1000` and overlay `999`.
 
 `example.html` is a small local playground for trying Morpheus in a browser
 without setting up an app shell. Use it to check the default interaction,
-directions, anchors, and overlay behavior while changing the component.
+anchors and overlay behavior while changing the component.
 
 ### Scripts
 

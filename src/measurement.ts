@@ -67,8 +67,17 @@ function getSurfaceVisualStyle(element: HTMLElement): PanelVisualStyle {
 
 function measureSurface(element: HTMLDivElement): MorphSurfaceSnapshot | null {
   const measuredElement = getMeasuredElement(element);
-  const width = measuredElement.offsetWidth;
-  const height = measuredElement.offsetHeight;
+  // TODO: Using scroll dimensions is an intentional responsiveness tradeoff:
+  // it captures a target's preferred natural size before viewport clamping,
+  // but may also absorb content meant for an internal scroll container.
+  const width = Math.max(
+    measuredElement.offsetWidth,
+    measuredElement.scrollWidth,
+  );
+  const height = Math.max(
+    measuredElement.offsetHeight,
+    measuredElement.scrollHeight,
+  );
 
   // Invisible measurement nodes can report 0x0 for a moment during mount.
   // Keeping the fallback avoids collapsing the live panel during that tick.

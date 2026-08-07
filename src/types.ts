@@ -1,8 +1,6 @@
 import type { Transition } from "framer-motion";
 import type { ReactNode, RefObject } from "react";
 
-export type MorphDirection = "top" | "right" | "bottom" | "left";
-
 export enum MorphAnchor {
   LeftTop = "left-top",
   LeftMiddle = "left-middle",
@@ -16,6 +14,7 @@ export enum MorphAnchor {
 }
 
 export type PanelSize = { width: number; height: number };
+export type PanelRect = PanelSize & { left: number; top: number };
 export type ContentOffset = { x: number; y: number };
 export type PanelPosition = {
   left: number;
@@ -49,8 +48,7 @@ export type MorphMeasurements = {
 
 export type MorphMotionInput = {
   expanded: boolean;
-  direction: MorphDirection;
-  anchor?: MorphAnchor | undefined;
+  anchor: MorphAnchor;
   spring: Transition;
   animationEnabled: boolean;
   collapsed: MorphMeasuredSurface;
@@ -76,10 +74,8 @@ export type MorphMotionState = {
 };
 
 export type MorphProps = {
-  // Direction describes where the panel opens from. It only picks the default
-  // anchor; pass `anchor` when the visual hinge needs to be more specific.
-  direction: MorphDirection;
-  anchor?: MorphAnchor | undefined;
+  // The edge or point that stays visually anchored during the morph.
+  anchor: MorphAnchor;
   expanded: boolean;
   onClose?: (() => void) | undefined;
   beforeClose?: (() => void) | undefined;
@@ -93,6 +89,14 @@ export type MorphProps = {
   // as a full-width responsive surface, not for anchoring, measurement,
   // layering, or nesting fixes.
   className?: string;
+  // Classes applied to the animated shell. Unlike `className`, these continue
+  // to work when the expanded surface is portalled outside the host.
+  shellClassName?: string;
+  // `undefined` portals to document.body after mount. Pass a document-level
+  // element to choose another root, or null to retain legacy inline rendering.
+  portalContainer?: HTMLElement | null;
+  // Minimum distance between the expanded shell and the viewport edges.
+  viewportPadding?: number;
   overlayColor?: string;
   overlayOpacity?: number;
   overlayBlur?: number;
@@ -127,6 +131,7 @@ export type MorphShellProps = {
   onMorphComplete: () => void;
   onMorphStart: () => void;
   children: ReactNode;
+  className?: string | undefined;
 };
 
 export type MorphContentLayersProps = {

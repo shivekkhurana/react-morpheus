@@ -1,13 +1,9 @@
 export { Morpheus as default, Morpheus } from "./component.js";
-export {
-  defaultAnchorByDirection,
-  morphSpringPresets,
-} from "./motion.js";
+export { morphSpringPresets } from "./motion.js";
 export { MorphAnchor } from "./types.js";
 export type {
   ContentOffset,
   MorphContentLayersProps,
-  MorphDirection,
   MorphLayerInteractivityProps,
   MorphMeasuredSurface,
   MorphMeasurements,
@@ -20,6 +16,7 @@ export type {
   MorphSpringPreset,
   MorphSurfaceSnapshot,
   PanelPosition,
+  PanelRect,
   PanelSize,
   PanelVisualStyle,
 } from "./types.js";
