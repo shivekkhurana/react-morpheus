@@ -13,6 +13,7 @@ import { createPortal } from "react-dom";
 import { useMorphMeasurements } from "./measurement.js";
 import {
   defaultPanelSpring,
+  getAxisScale,
   getLayerInteractivityProps,
   getMorphMotionState,
 } from "./motion.js";
@@ -617,6 +618,22 @@ function MorpheusRoot({
             sourcePosition: motionState.sourcePosition,
             targetPosition: motionState.targetPosition,
           };
+    // Portalled shells may be viewport-clamped, so couple both content layers
+    // to the rectangles the shell actually animates between.
+    const sourceGrowthScale =
+      portalMode && portalGeometry
+        ? getAxisScale(
+            motionState.collapsedLayerSize,
+            portalGeometry.target,
+          )
+        : motionState.sourceGrowthScale;
+    const collapsedToExpandedScale =
+      portalMode && portalGeometry
+        ? getAxisScale(
+            motionState.expandedLayerSize,
+            portalGeometry.source,
+          )
+        : motionState.collapsedToExpandedScale;
 
     return (
       <MorphContentLayers
@@ -628,8 +645,8 @@ function MorpheusRoot({
         expandedLayerSize={motionState.expandedLayerSize}
         sourcePosition={layerPositions.sourcePosition}
         targetPosition={layerPositions.targetPosition}
-        sourceGrowthScale={motionState.sourceGrowthScale}
-        collapsedToExpandedScale={motionState.collapsedToExpandedScale}
+        sourceGrowthScale={sourceGrowthScale}
+        collapsedToExpandedScale={collapsedToExpandedScale}
         transformOrigin={motionState.transformOrigin}
         sourceTransition={motionState.sourceTransition}
         sourceOpacityTransition={motionState.sourceOpacityTransition}

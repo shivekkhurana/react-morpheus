@@ -2,6 +2,7 @@ import type { Transition } from "framer-motion";
 
 import {
   MorphAnchor,
+  type ContentOffset,
   type MorphLayerInteractivityProps,
   type MorphMotionInput,
   type MorphMotionState,
@@ -69,7 +70,6 @@ const sourceContentFade: Transition = {
   ease: "easeOut",
 };
 const sourceReturnDelay = 0.06;
-const sourceGrowthRatio = 2;
 const instantTransition: Transition = { duration: 0 };
 
 const createSourceContentMotion = (spring: Transition): Transition => ({
@@ -92,6 +92,18 @@ const createTargetContentMotion = (spring: Transition): Transition => ({
 // temporarily zero during mount, fall back to 1 so we do not create NaN/Infinity
 // transforms and flash a broken frame.
 const safeScale = (from: number, to: number) => (to === 0 ? 1 : from / to);
+
+// Return the per-axis CSS scale multiplier that maps one box onto another.
+// Keeping the axes independent prevents growth where the target is unchanged.
+export function getAxisScale(
+  fromSize: PanelSize,
+  toSize: PanelSize,
+): ContentOffset {
+  return {
+    x: safeScale(toSize.width, fromSize.width),
+    y: safeScale(toSize.height, fromSize.height),
+  };
+}
 
 function getAnchoredPanelPosition(
   anchor: MorphAnchor,
@@ -167,15 +179,12 @@ export function getMorphMotionState({
     anchorPosition: expanded ? targetPanelPosition : sourcePanelPosition,
     animatedSize,
     collapsedLayerSize,
-    collapsedToExpandedScale: {
-      x: safeScale(collapsedLayerSize.width, expandedLayerSize.width),
-      y: safeScale(collapsedLayerSize.height, expandedLayerSize.height),
-    },
+    collapsedToExpandedScale: getAxisScale(
+      expandedLayerSize,
+      collapsedLayerSize,
+    ),
     expandedLayerSize,
-    sourceGrowthScale: {
-      x: sourceGrowthRatio,
-      y: sourceGrowthRatio,
-    },
+    sourceGrowthScale: getAxisScale(collapsedLayerSize, expandedLayerSize),
     sourceOpacityTransition: {
       ...sourceContentFade,
       delay: expanded ? 0 : sourceReturnDelay,
