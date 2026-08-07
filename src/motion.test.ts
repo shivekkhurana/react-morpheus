@@ -91,4 +91,18 @@ describe("getMorphMotionState", () => {
       state.sourceGrowthScale.y * state.collapsedToExpandedScale.y,
     ).toBeCloseTo(1);
   });
+
+  test("starts the returning source fade without a delay", () => {
+    const state = getMorphMotionState({
+      expanded: false,
+      anchor: MorphAnchor.BottomMiddle,
+      spring,
+      animationEnabled: true,
+      collapsed: measuredSurface(381, 372),
+      expandedSurface: measuredSurface(381, 369),
+    });
+
+    expect(state.sourceOpacityTransition.delay).toBeUndefined();
+    expect(state.sourceOpacityTransition.duration).toBe(0.12);
+  });
 });

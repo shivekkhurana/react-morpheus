@@ -69,7 +69,6 @@ const sourceContentFade: Transition = {
   duration: 0.12,
   ease: "easeOut",
 };
-const sourceReturnDelay = 0.06;
 const instantTransition: Transition = { duration: 0 };
 
 const createSourceContentMotion = (spring: Transition): Transition => ({
@@ -185,10 +184,7 @@ export function getMorphMotionState({
     ),
     expandedLayerSize,
     sourceGrowthScale: getAxisScale(collapsedLayerSize, expandedLayerSize),
-    sourceOpacityTransition: {
-      ...sourceContentFade,
-      delay: expanded ? 0 : sourceReturnDelay,
-    },
+    sourceOpacityTransition: { ...sourceContentFade },
     sourcePosition: expanded
       ? invertPosition(targetPanelPosition)
       : sourcePanelPosition,
