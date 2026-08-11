@@ -1,5 +1,7 @@
 # React Morpheus
 
+[![npm version](https://img.shields.io/npm/v/react-morpheus.svg)](https://www.npmjs.com/package/react-morpheus)
+
 A controlled React component for morphing one UI state into another.
 
 React Morpheus exists for interfaces where a control should become the next
