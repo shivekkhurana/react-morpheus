@@ -1,7 +1,19 @@
 {
   "name": "react-morpheus",
   "version": "0.1.8",
-  "description": "A React component for morphing one surface into other.",
+  "description": "A controlled React component for morphing one UI surface into another.",
+  "keywords": [
+    "react",
+    "react-component",
+    "typescript",
+    "framer-motion",
+    "ui-animation",
+    "layout-animation",
+    "morph",
+    "morphing-ui",
+    "shared-element-transition",
+    "animated-popover"
+  ],
   "type": "module",
   "license": "MIT",
   "sideEffects": [
