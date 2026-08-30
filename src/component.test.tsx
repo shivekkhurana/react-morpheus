@@ -79,6 +79,10 @@ function getInlineSource() {
   return document.querySelector<HTMLElement>("[data-morpheus-inline-source]");
 }
 
+function getSurfacePaint() {
+  return document.querySelector<HTMLElement>("[data-morpheus-surface-paint]");
+}
+
 function renderMorph({
   expanded = false,
   beforeClose,
@@ -229,6 +233,19 @@ describe("Morpheus SSR", () => {
 });
 
 describe("Morpheus portal lifecycle", () => {
+  test("paints the animated border without insetting content", () => {
+    const result = renderMorph();
+
+    result.setExpanded(true);
+
+    const shell = getPortalShell();
+    const surfacePaint = getSurfacePaint();
+
+    expect(shell?.firstElementChild).toBe(surfacePaint);
+    expect(shell?.style.boxSizing).toBe("");
+    expect(surfacePaint?.style.boxSizing).toBe("border-box");
+  });
+
   test("plays configured sounds once when expanded changes", () => {
     const result = renderMorph({
       openSound: "bloom",

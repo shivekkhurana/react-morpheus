@@ -111,6 +111,29 @@ function MorphMeasurementNodes({
   );
 }
 
+function MorphSurfacePaint({
+  visualStyle,
+  spring,
+}: Pick<MorphShellProps, "visualStyle" | "spring">) {
+  return (
+    <motion.div
+      aria-hidden="true"
+      data-morpheus-surface-paint=""
+      className="rmorph:absolute rmorph:inset-0 rmorph:pointer-events-none"
+      initial={false}
+      animate={{
+        backgroundColor: visualStyle.backgroundColor,
+        borderColor: visualStyle.borderColor ?? "transparent",
+        borderRadius: visualStyle.borderRadius,
+        borderStyle: visualStyle.borderStyle ?? "solid",
+        borderWidth: visualStyle.borderWidth ?? "0px",
+      }}
+      style={{ boxSizing: "border-box" }}
+      transition={spring}
+    />
+  );
+}
+
 function MorphShell({
   expanded,
   position,
@@ -131,22 +154,18 @@ function MorphShell({
       animate={{
         width: animatedSize.width,
         height: animatedSize.height,
-        backgroundColor: visualStyle.backgroundColor,
-        borderColor: visualStyle.borderColor ?? "transparent",
         borderRadius: visualStyle.borderRadius,
-        borderStyle: visualStyle.borderStyle ?? "solid",
-        borderWidth: visualStyle.borderWidth ?? "0px",
         ...position,
       }}
       onAnimationComplete={onMorphComplete}
       onAnimationStart={onMorphStart}
       style={{
-        boxSizing: "border-box",
         overflow: overflowVisible ? "visible" : "hidden",
         zIndex: expanded ? zIndex : 0,
       }}
       transition={spring}
     >
+      <MorphSurfacePaint visualStyle={visualStyle} spring={spring} />
       {children}
     </motion.div>
   );
@@ -194,16 +213,11 @@ function PortalMorphShell({
         top: rect.top,
         width: rect.width,
         height: rect.height,
-        backgroundColor: visualStyle.backgroundColor,
-        borderColor: visualStyle.borderColor ?? "transparent",
         borderRadius: visualStyle.borderRadius,
-        borderStyle: visualStyle.borderStyle ?? "solid",
-        borderWidth: visualStyle.borderWidth ?? "0px",
       }}
       onAnimationComplete={onMorphComplete}
       {...(onMorphStart ? { onAnimationStart: onMorphStart } : {})}
       style={{
-        boxSizing: "border-box",
         overflow,
         overscrollBehavior: "contain",
         pointerEvents: lifecyclePhase === "handoff" ? "none" : undefined,
@@ -211,6 +225,7 @@ function PortalMorphShell({
       }}
       transition={spring}
     >
+      <MorphSurfacePaint visualStyle={visualStyle} spring={spring} />
       {children}
     </motion.div>
   );
