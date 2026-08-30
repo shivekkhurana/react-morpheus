@@ -89,6 +89,25 @@ the source component's own click handler. Overlay clicks call `onClose`; update
 your controlled state there. Use `beforeClose` and `afterClose` for work that
 should run around the closing animation.
 
+## What Morpheus Animates
+
+Morpheus measures the first HTML element rendered by `collapsedContent` and
+`expandedContent`, then animates between these values:
+
+| Area | Animated values |
+| --- | --- |
+| Geometry | Width, height, and the anchored screen position |
+| Surface | Background color, border color, border width, and border radius |
+| Content | Opacity, position, and uniform scale so content keeps its proportions |
+
+Border style is copied from each endpoint and switches rather than interpolating
+smoothly. Other CSS properties, such as box shadow, filter, typography, margin,
+and padding, are not independently interpolated.
+
+Apply the surface background, border, and radius to the root element of each
+content state. Morpheus reads their computed CSS values, so styles from classes,
+stylesheets, and inline declarations are all supported.
+
 ## Sounds
 
 Use `openSound` and `closeSound` to add Cuelume cues to the controlled state
