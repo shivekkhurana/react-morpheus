@@ -10,7 +10,10 @@ import type {
 
 const defaultVisualStyle: PanelVisualStyle = {
   backgroundColor: "transparent",
+  borderColor: "transparent",
   borderRadius: "0px",
+  borderStyle: "solid",
+  borderWidth: "0px",
 };
 
 /**
@@ -54,15 +57,29 @@ function getMeasuredElement(element: HTMLDivElement): HTMLElement {
     : element;
 }
 
+export function getPanelVisualStyle(
+  computedStyle: Pick<
+    CSSStyleDeclaration,
+    | "backgroundColor"
+    | "borderColor"
+    | "borderRadius"
+    | "borderStyle"
+    | "borderWidth"
+  >,
+): PanelVisualStyle {
+  return {
+    backgroundColor: computedStyle.backgroundColor,
+    borderColor: computedStyle.borderColor,
+    borderRadius: computedStyle.borderRadius,
+    borderStyle: computedStyle.borderStyle,
+    borderWidth: computedStyle.borderWidth,
+  };
+}
+
 function getSurfaceVisualStyle(element: HTMLElement): PanelVisualStyle {
   // Accepted tradeoff: this infers shell visuals from the child DOM shape to
   // keep the public API small. If child markup changes, revisit this.
-  const computedStyle = getComputedStyle(element);
-
-  return {
-    backgroundColor: computedStyle.backgroundColor,
-    borderRadius: computedStyle.borderTopLeftRadius,
-  };
+  return getPanelVisualStyle(getComputedStyle(element));
 }
 
 function measureSurface(element: HTMLDivElement): MorphSurfaceSnapshot | null {
@@ -123,7 +140,10 @@ function useMeasuredSize(
 
       setVisualStyle((current) =>
         current.backgroundColor === snapshot.visualStyle.backgroundColor &&
-        current.borderRadius === snapshot.visualStyle.borderRadius
+        current.borderColor === snapshot.visualStyle.borderColor &&
+        current.borderRadius === snapshot.visualStyle.borderRadius &&
+        current.borderStyle === snapshot.visualStyle.borderStyle &&
+        current.borderWidth === snapshot.visualStyle.borderWidth
           ? current
           : snapshot.visualStyle,
       );

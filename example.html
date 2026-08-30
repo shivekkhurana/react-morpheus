@@ -600,6 +600,41 @@
         }
       }
 
+      .issue-three-stage {
+        min-height: 400px;
+      }
+
+      .issue-three-source {
+        display: grid;
+        width: 184px;
+        height: 48px;
+        place-items: center;
+        border: 3px solid #fb7185;
+        border-radius: 999px;
+        background: #4c0519;
+        color: #ffe4e6;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+      }
+
+      .issue-three-target {
+        display: flex;
+        width: 280px;
+        height: 280px;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 8px solid #22d3ee;
+        border-radius: 32px;
+        background: #083344;
+        padding: 24px;
+        color: #cffafe;
+      }
+
+      .issue-three-target .panel-copy {
+        color: rgba(207, 250, 254, 0.68);
+      }
+
       .responsive-source {
         display: grid;
         width: 256px;
@@ -718,7 +753,8 @@
           "react/jsx-runtime": "https://esm.sh/react@19.2.7/jsx-runtime",
           "react-dom": "https://esm.sh/react-dom@19.2.7",
           "react-dom/client": "https://esm.sh/react-dom@19.2.7/client",
-          "framer-motion": "https://esm.sh/framer-motion@12.42.2?external=react,react-dom"
+          "framer-motion": "https://esm.sh/framer-motion@12.42.2?external=react,react-dom",
+          "cuelume": "https://esm.sh/cuelume@0.2.2"
         }
       }
     </script>
@@ -1784,6 +1820,60 @@
         );
       }
 
+      function IssueThreeMorpheusDemo() {
+        const [expanded, setExpanded] = useState(false);
+        const open = () => setExpanded(true);
+        const close = () => setExpanded(false);
+
+        return h(
+          Section,
+          {
+            title: "Issue #3: Proportions and Surface Styles",
+            subtitle:
+              "A wide pill becomes a square panel. The word stays proportional while the shell morphs its radius, border width and color, and background in both directions.",
+          },
+          h(
+            "div",
+            { className: "demo-stage issue-three-stage" },
+            h(Morpheus, {
+              anchor: MorphAnchor.MiddleMiddle,
+              expanded,
+              portalContainer: null,
+              spring: morphSpringPresets.smooth,
+              collapsedContent: h(
+                "button",
+                {
+                  className: "issue-three-source",
+                  onClick: open,
+                  type: "button",
+                },
+                "MORPH",
+              ),
+              expandedContent: h(
+                "section",
+                { className: "issue-three-target" },
+                h(
+                  "div",
+                  null,
+                  h("p", { className: "panel-title large" }, "Square target"),
+                  h(
+                    "p",
+                    { className: "panel-copy" },
+                    "Watch the rose pill surface become a cyan panel without stretching the outgoing word.",
+                  ),
+                ),
+                h(
+                  Button,
+                  { onClick: close },
+                  "Morph back",
+                  icon("chevron-left", "inline-icon"),
+                ),
+              ),
+            }),
+          ),
+        );
+      }
+
       function ResponsiveSourceContent({ onClick }) {
         return h(
           "button",
@@ -2346,6 +2436,7 @@
           ),
           h(DynamicTargetMorpheusDemo),
           h(SignupWizardMorpheusDemo),
+          h(IssueThreeMorpheusDemo),
           h(ResponsiveMorpheusDemo),
           h(NestedMorpheusShowcase),
         );

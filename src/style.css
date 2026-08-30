@@ -3,3 +3,9 @@
 
 @source "./component.tsx";
 @source "./overlay.tsx";
+
+/* The shell owns surface paint so it can interpolate independently of content. */
+[data-morpheus-content-layer] > :first-child {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}

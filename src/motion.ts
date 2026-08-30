@@ -69,7 +69,6 @@ const sourceContentFade: Transition = {
   duration: 0.12,
   ease: "easeOut",
 };
-const sourceReturnDelay = 0.1;
 const instantTransition: Transition = { duration: 0 };
 
 const createSourceContentMotion = (spring: Transition): Transition => ({
@@ -93,15 +92,20 @@ const createTargetContentMotion = (spring: Transition): Transition => ({
 // transforms and flash a broken frame.
 const safeScale = (from: number, to: number) => (to === 0 ? 1 : from / to);
 
-// Return the per-axis CSS scale multiplier that maps one box onto another.
-// Keeping the axes independent prevents growth where the target is unchanged.
-export function getAxisScale(
+// Fit one box inside another with a single scale value so text, icons, and
+// other source content retain their natural proportions during the morph.
+export function getProportionalScale(
   fromSize: PanelSize,
   toSize: PanelSize,
 ): ContentOffset {
+  const scale = Math.min(
+    safeScale(toSize.width, fromSize.width),
+    safeScale(toSize.height, fromSize.height),
+  );
+
   return {
-    x: safeScale(toSize.width, fromSize.width),
-    y: safeScale(toSize.height, fromSize.height),
+    x: scale,
+    y: scale,
   };
 }
 
@@ -179,19 +183,16 @@ export function getMorphMotionState({
     anchorPosition: expanded ? targetPanelPosition : sourcePanelPosition,
     animatedSize,
     collapsedLayerSize,
-    collapsedToExpandedScale: getAxisScale(
+    collapsedToExpandedScale: getProportionalScale(
       expandedLayerSize,
       collapsedLayerSize,
     ),
     expandedLayerSize,
-    sourceGrowthScale: getAxisScale(collapsedLayerSize, expandedLayerSize),
-    sourceOpacityTransition: {
-      ...sourceContentFade,
-      // On close, the source layer is still being non-uniformly scaled from
-      // the target geometry. Keep it transparent until the spring has brought
-      // it close enough to its natural proportions to avoid a stretched flash.
-      delay: expanded ? 0 : sourceReturnDelay,
-    },
+    sourceGrowthScale: getProportionalScale(
+      collapsedLayerSize,
+      expandedLayerSize,
+    ),
+    sourceOpacityTransition: sourceContentFade,
     sourcePosition: expanded
       ? invertPosition(targetPanelPosition)
       : sourcePanelPosition,

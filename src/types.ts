@@ -1,6 +1,6 @@
 import type { SoundName } from "cuelume";
 import type { Transition } from "framer-motion";
-import type { ReactNode, RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 
 export enum MorphAnchor {
   LeftTop = "left-top",
@@ -23,7 +23,10 @@ export type PanelPosition = {
 };
 export type PanelVisualStyle = {
   backgroundColor: string;
+  borderColor?: string;
   borderRadius: string;
+  borderStyle?: CSSProperties["borderStyle"];
+  borderWidth?: string;
 };
 export type MorphSpringPreset =
   "balanced" | "snappy" | "smooth" | "wobbly" | "heavy";

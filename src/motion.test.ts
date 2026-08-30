@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { getAxisScale, getMorphMotionState } from "./motion.js";
+import { getMorphMotionState, getProportionalScale } from "./motion.js";
 import { MorphAnchor, type MorphMeasuredSurface } from "./types.js";
 
 const spring = {
@@ -24,40 +24,40 @@ function measuredSurface(
   };
 }
 
-describe("getAxisScale", () => {
-  test("keeps an unchanged axis at scale 1", () => {
+describe("getProportionalScale", () => {
+  test("keeps both axes equal when only the target height changes", () => {
     expect(
-      getAxisScale(
+      getProportionalScale(
         { width: 500, height: 60 },
         { width: 500, height: 227 },
       ),
     ).toEqual({
       x: 1,
-      y: 227 / 60,
+      y: 1,
     });
   });
 
-  test("returns per-axis ratios when both dimensions change", () => {
+  test("uses the smaller ratio to fit without distorting content", () => {
     expect(
-      getAxisScale(
+      getProportionalScale(
         { width: 304, height: 248 },
         { width: 384, height: 278 },
       ),
     ).toEqual({
-      x: 384 / 304,
+      x: 278 / 248,
       y: 278 / 248,
     });
   });
 
   test("supports shrinking targets and protects zero-sized inputs", () => {
     expect(
-      getAxisScale(
+      getProportionalScale(
         { width: 400, height: 300 },
         { width: 200, height: 150 },
       ),
     ).toEqual({ x: 0.5, y: 0.5 });
     expect(
-      getAxisScale(
+      getProportionalScale(
         { width: 0, height: 0 },
         { width: 200, height: 150 },
       ),
@@ -66,7 +66,7 @@ describe("getAxisScale", () => {
 });
 
 describe("getMorphMotionState", () => {
-  test("uses reciprocal source and target scales", () => {
+  test("preserves source and target content proportions", () => {
     const state = getMorphMotionState({
       expanded: true,
       anchor: MorphAnchor.TopMiddle,
@@ -77,22 +77,20 @@ describe("getMorphMotionState", () => {
     });
 
     expect(state.sourceGrowthScale).toEqual({
-      x: 384 / 304,
+      x: 278 / 248,
       y: 278 / 248,
     });
     expect(state.collapsedToExpandedScale).toEqual({
       x: 304 / 384,
-      y: 248 / 278,
+      y: 304 / 384,
     });
-    expect(
-      state.sourceGrowthScale.x * state.collapsedToExpandedScale.x,
-    ).toBeCloseTo(1);
-    expect(
-      state.sourceGrowthScale.y * state.collapsedToExpandedScale.y,
-    ).toBeCloseTo(1);
+    expect(state.sourceGrowthScale.x).toBe(state.sourceGrowthScale.y);
+    expect(state.collapsedToExpandedScale.x).toBe(
+      state.collapsedToExpandedScale.y,
+    );
   });
 
-  test("delays the returning source fade until its proportions recover", () => {
+  test("fades the returning source in without a distortion workaround", () => {
     const state = getMorphMotionState({
       expanded: false,
       anchor: MorphAnchor.BottomMiddle,
@@ -102,7 +100,7 @@ describe("getMorphMotionState", () => {
       expandedSurface: measuredSurface(381, 369),
     });
 
-    expect(state.sourceOpacityTransition.delay).toBe(0.1);
+    expect(state.sourceOpacityTransition.delay).toBeUndefined();
     expect(state.sourceOpacityTransition.duration).toBe(0.12);
   });
 
@@ -116,7 +114,7 @@ describe("getMorphMotionState", () => {
       expandedSurface: measuredSurface(360, 240),
     });
 
-    expect(state.sourceOpacityTransition.delay).toBe(0);
+    expect(state.sourceOpacityTransition.delay).toBeUndefined();
     expect(state.sourceOpacityTransition.duration).toBe(0.12);
   });
 });

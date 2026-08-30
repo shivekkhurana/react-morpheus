@@ -14,9 +14,9 @@ import { createPortal } from "react-dom";
 import { useMorphMeasurements } from "./measurement.js";
 import {
   defaultPanelSpring,
-  getAxisScale,
   getLayerInteractivityProps,
   getMorphMotionState,
+  getProportionalScale,
 } from "./motion.js";
 import { MorphOverlay } from "./overlay.js";
 import {
@@ -132,12 +132,16 @@ function MorphShell({
         width: animatedSize.width,
         height: animatedSize.height,
         backgroundColor: visualStyle.backgroundColor,
+        borderColor: visualStyle.borderColor ?? "transparent",
         borderRadius: visualStyle.borderRadius,
+        borderStyle: visualStyle.borderStyle ?? "solid",
+        borderWidth: visualStyle.borderWidth ?? "0px",
         ...position,
       }}
       onAnimationComplete={onMorphComplete}
       onAnimationStart={onMorphStart}
       style={{
+        boxSizing: "border-box",
         overflow: overflowVisible ? "visible" : "hidden",
         zIndex: expanded ? zIndex : 0,
       }}
@@ -191,11 +195,15 @@ function PortalMorphShell({
         width: rect.width,
         height: rect.height,
         backgroundColor: visualStyle.backgroundColor,
+        borderColor: visualStyle.borderColor ?? "transparent",
         borderRadius: visualStyle.borderRadius,
+        borderStyle: visualStyle.borderStyle ?? "solid",
+        borderWidth: visualStyle.borderWidth ?? "0px",
       }}
       onAnimationComplete={onMorphComplete}
       {...(onMorphStart ? { onAnimationStart: onMorphStart } : {})}
       style={{
+        boxSizing: "border-box",
         overflow,
         overscrollBehavior: "contain",
         pointerEvents: lifecyclePhase === "handoff" ? "none" : undefined,
@@ -230,6 +238,7 @@ function MorphContentLayers({
       <motion.div
         {...getLayerInteractivityProps(!expanded)}
         className={liveSurfaceContentClassName}
+        data-morpheus-content-layer=""
         initial={false}
         animate={{
           opacity: expanded ? 0 : 1,
@@ -255,6 +264,7 @@ function MorphContentLayers({
       <motion.div
         {...getLayerInteractivityProps(expanded)}
         className={liveSurfaceContentClassName}
+        data-morpheus-content-layer=""
         initial={false}
         animate={{
           opacity: expanded ? 1 : 0,
@@ -643,14 +653,14 @@ function MorpheusRoot({
     // to the rectangles the shell actually animates between.
     const sourceGrowthScale =
       portalMode && portalGeometry
-        ? getAxisScale(
+        ? getProportionalScale(
             motionState.collapsedLayerSize,
             portalGeometry.target,
           )
         : motionState.sourceGrowthScale;
     const collapsedToExpandedScale =
       portalMode && portalGeometry
-        ? getAxisScale(
+        ? getProportionalScale(
             motionState.expandedLayerSize,
             portalGeometry.source,
           )
