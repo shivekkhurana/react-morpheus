@@ -1,3 +1,4 @@
+import type { SoundName } from "cuelume";
 import type { Transition } from "framer-motion";
 import type { ReactNode, RefObject } from "react";
 
@@ -80,6 +81,9 @@ export type MorphProps = {
   onClose?: (() => void) | undefined;
   beforeClose?: (() => void) | undefined;
   afterClose?: (() => void) | undefined;
+  // Optional Cuelume cues played when the controlled expanded state changes.
+  openSound?: SoundName | undefined;
+  closeSound?: SoundName | undefined;
   collapsedContent: ReactNode;
   expandedContent: ReactNode;
   // Customizes only the outer host's layout participation. The default

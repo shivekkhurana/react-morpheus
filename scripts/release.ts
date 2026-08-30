@@ -56,7 +56,7 @@ if (status.length > 0) {
 
 run("bun", ["run", "check"]);
 run("bun", ["run", "build"]);
-run("npm", ["version", bump, "-m", "Release v%s"]);
+run("bun", ["pm", "version", bump, "--message", "Release v%s"]);
 
 const version = packageVersion();
 const tag = `v${version}`;

@@ -1,13 +1,5 @@
-import {
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
 import { spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 
 function loadDotEnv() {
   if (!existsSync(".env")) {
@@ -65,23 +57,6 @@ function run(command: string, args: string[], env: NodeJS.ProcessEnv) {
   }
 }
 
-const tempDirectory = mkdtempSync(join(tmpdir(), "react-morpheus-npm-"));
-const userConfig = join(tempDirectory, ".npmrc");
-
-try {
-  writeFileSync(
-    userConfig,
-    [
-      "registry=https://registry.npmjs.org/",
-      "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}",
-      "",
-    ].join("\n"),
-    { mode: 0o600 },
-  );
-
-  run("npm", ["publish", "--access", "public", "--userconfig", userConfig], {
-    NODE_AUTH_TOKEN: npmAccessToken(),
-  });
-} finally {
-  rmSync(tempDirectory, { force: true, recursive: true });
-}
+run("bun", ["publish", "--access", "public"], {
+  NPM_CONFIG_TOKEN: npmAccessToken(),
+});

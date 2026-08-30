@@ -10,6 +10,13 @@ import {
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { createElement, forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
+
+const playSound = mock();
+
+mock.module("cuelume", () => ({
+  play: playSound,
+}));
+
 mock.module("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => children,
   motion: new Proxy(
@@ -76,10 +83,14 @@ function renderMorph({
   expanded = false,
   beforeClose,
   afterClose,
+  openSound,
+  closeSound,
 }: {
   expanded?: boolean;
   beforeClose?: () => void;
   afterClose?: () => void;
+  openSound?: "bloom";
+  closeSound?: "droplet";
 } = {}) {
   const view = (isExpanded: boolean) => (
     <Morpheus
@@ -87,6 +98,8 @@ function renderMorph({
       expanded={isExpanded}
       beforeClose={beforeClose}
       afterClose={afterClose}
+      openSound={openSound}
+      closeSound={closeSound}
       collapsedContent={<button type="button">Open</button>}
       expandedContent={<section>Target</section>}
     />
@@ -169,6 +182,7 @@ beforeEach(() => {
   nextFrameId = 0;
   frameCallbacks = new Map();
   sourceLeft = 100;
+  playSound.mockClear();
   globalThis.requestAnimationFrame = (callback) => {
     const frameId = ++nextFrameId;
     frameCallbacks.set(frameId, callback);
@@ -215,6 +229,34 @@ describe("Morpheus SSR", () => {
 });
 
 describe("Morpheus portal lifecycle", () => {
+  test("plays configured sounds once when expanded changes", () => {
+    const result = renderMorph({
+      openSound: "bloom",
+      closeSound: "droplet",
+    });
+
+    expect(playSound).not.toHaveBeenCalled();
+
+    result.setExpanded(true);
+    expect(playSound).toHaveBeenLastCalledWith("bloom");
+
+    result.setExpanded(true);
+    expect(playSound).toHaveBeenCalledTimes(1);
+
+    result.setExpanded(false);
+    expect(playSound).toHaveBeenLastCalledWith("droplet");
+    expect(playSound).toHaveBeenCalledTimes(2);
+  });
+
+  test("does not play sounds when sound props are omitted", () => {
+    const result = renderMorph();
+
+    result.setExpanded(true);
+    result.setExpanded(false);
+
+    expect(playSound).not.toHaveBeenCalled();
+  });
+
   test("keeps the portal above a visible inline source for a painted handoff", () => {
     const afterClose = mock();
     const result = renderMorph({ afterClose });

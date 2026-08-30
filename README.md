@@ -19,16 +19,19 @@ https://github.com/user-attachments/assets/f90e7096-f587-4793-8e80-476cf844569d
 ## Installation
 
 ```sh
-bun add react-morpheus
+bun add react-morpheus cuelume
 ```
 
 ```sh
-npm i react-morpheus
+npm i react-morpheus cuelume
 ```
 
 ```sh
-yarn add react-morpheus
+yarn add react-morpheus cuelume
 ```
+
+Cuelume is a peer dependency that provides the optional synthesized sound
+palette. No audio files are bundled.
 
 ## Usage
 
@@ -57,6 +60,8 @@ function Example() {
       anchor={MorphAnchor.TopMiddle}
       expanded={expanded}
       onClose={() => setExpanded(false)}
+      openSound="bloom"
+      closeSound="droplet"
       overlayColor="#0f172a"
       overlayOpacity={0.18}
       overlayBlur={3}
@@ -92,6 +97,8 @@ should run around the closing animation.
 | `onClose` | `() => void` | Optional | Called when the overlay requests closing. Use it to update your controlled open state. |
 | `beforeClose` | `() => void` | Optional | Called when the closing animation starts, after `expanded` has changed to `false`. Useful for close-intent side effects. |
 | `afterClose` | `() => void` | Optional | Called after the closing animation completes. |
+| `openSound` | `SoundName` | Optional | Cuelume sound played once when `expanded` changes to `true`. |
+| `closeSound` | `SoundName` | Optional | Cuelume sound played once when `expanded` changes to `false`. |
 | `collapsedContent` | `ReactNode` | Required | The source surface Morpheus measures, renders, and uses as the opener. |
 | `expandedContent` | `ReactNode` | Required | The destination surface Morpheus measures and animates into. |
 | `className` | `string` | Optional | Classes applied to the root wrapper. Useful for block layout and responsive width constraints. |
@@ -103,6 +110,10 @@ should run around the closing animation.
 | `overlayBlur` | `number` | Optional | Backdrop blur in pixels. |
 | `overlayZIndex` | `number` | Optional | Stacking level for the expanded surface. Defaults to `1000`; the overlay renders one layer below it. |
 | `spring` | `Transition` | Optional | Framer Motion transition. Pass your own transition or use `morphSpringPresets`. |
+
+Sound is opt-in. Both props accept any Cuelume sound name, including `bloom`,
+`droplet`, `toggle`, `release`, and `whisper`. Omitting a prop keeps that
+transition silent.
 
 ## Pitfalls
 

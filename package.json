@@ -38,7 +38,7 @@
   "scripts": {
     "prepare": "bun run build",
     "build": "bun run build:js && bun run build:css",
-    "build:js": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --clean",
+    "build:js": "tsup src/index.ts --format esm --dts --external react --external react-dom --external framer-motion --external cuelume --clean",
     "build:css": "tailwindcss -i src/style.css -o dist/style.css --minify",
     "check": "tsc --noEmit",
     "test": "bun test",
@@ -48,6 +48,7 @@
     "release:patch": "bun run scripts/release.ts patch"
   },
   "peerDependencies": {
+    "cuelume": "^0.2.2",
     "framer-motion": "^12.42.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

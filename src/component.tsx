@@ -1,3 +1,4 @@
+import { play } from "cuelume";
 import { motion } from "framer-motion";
 import {
   createContext,
@@ -319,6 +320,8 @@ function MorpheusRoot({
   onClose,
   beforeClose,
   afterClose,
+  openSound,
+  closeSound,
   collapsedContent,
   expandedContent,
   className = "rmorph:relative rmorph:inline-block rmorph:align-top",
@@ -352,6 +355,9 @@ function MorpheusRoot({
   const beforeCloseRef = useRef(beforeClose);
   const afterCloseRef = useRef(afterClose);
   const previousExpandedRef = useRef(expanded);
+  const previousSoundExpandedRef = useRef(expanded);
+  const openSoundRef = useRef(openSound);
+  const closeSoundRef = useRef(closeSound);
   const portalStartFrameRef = useRef<number | null>(null);
   const handoffFirstFrameRef = useRef<number | null>(null);
   const handoffSecondFrameRef = useRef<number | null>(null);
@@ -362,6 +368,21 @@ function MorpheusRoot({
   expandedRef.current = expanded;
   beforeCloseRef.current = beforeClose;
   afterCloseRef.current = afterClose;
+  openSoundRef.current = openSound;
+  closeSoundRef.current = closeSound;
+
+  useEffect(() => {
+    if (previousSoundExpandedRef.current === expanded) {
+      return;
+    }
+
+    previousSoundExpandedRef.current = expanded;
+    const sound = expanded ? openSoundRef.current : closeSoundRef.current;
+
+    if (sound) {
+      play(sound);
+    }
+  }, [expanded]);
 
   const cancelPortalFrames = useCallback(() => {
     if (portalStartFrameRef.current !== null) {
