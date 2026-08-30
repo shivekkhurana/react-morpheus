@@ -47,14 +47,38 @@ function createRAFSchedule(callback: () => void) {
   return { cancel, schedule };
 }
 
-function getMeasuredElement(element: HTMLDivElement): HTMLElement {
+export function getMeasuredElement(element: HTMLDivElement): HTMLElement {
   // Measure layout dimensions, not transformed bounds. Nested Morpheus
   // instances can live inside a parent shell that is currently scaling, and
   // transform-aware rects would pollute the child's natural source/target size
   // during that parent morph.
-  return element.firstElementChild instanceof HTMLElement
-    ? element.firstElementChild
-    : element;
+  let measuredElement =
+    element.firstElementChild instanceof HTMLElement
+      ? element.firstElementChild
+      : element;
+
+  // A Morpheus rendered inside another measurement tree becomes a transparent
+  // layout placeholder. Follow only this library-owned wrapper chain so the
+  // parent measures the nested morph's real collapsed surface instead.
+  while (
+    measuredElement.dataset.morpheusMeasurementPlaceholder !== undefined
+  ) {
+    const layoutContainer = measuredElement.firstElementChild;
+    const contentContainer = layoutContainer?.firstElementChild;
+    const nestedSurface = contentContainer?.firstElementChild;
+
+    if (
+      !(contentContainer instanceof HTMLElement) ||
+      contentContainer.dataset.morpheusMeasurementContent === undefined ||
+      !(nestedSurface instanceof HTMLElement)
+    ) {
+      break;
+    }
+
+    measuredElement = nestedSurface;
+  }
+
+  return measuredElement;
 }
 
 export function getPanelVisualStyle(
@@ -155,8 +179,10 @@ function useMeasuredSize(
     const observer = new ResizeObserver(scheduledUpdateSize.schedule);
     observer.observe(element);
 
-    if (element.firstElementChild instanceof HTMLElement) {
-      observer.observe(element.firstElementChild);
+    const measuredElement = getMeasuredElement(element);
+
+    if (measuredElement !== element) {
+      observer.observe(measuredElement);
     }
 
     return () => {

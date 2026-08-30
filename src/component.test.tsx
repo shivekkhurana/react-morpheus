@@ -54,6 +54,7 @@ const { act, cleanup, fireEvent, render } = await import(
 );
 const { renderToString } = await import("react-dom/server");
 const { Morpheus } = await import("./component.js");
+const { getMeasuredElement } = await import("./measurement.js");
 const { MorphAnchor } = await import("./types.js");
 
 let nextFrameId = 0;
@@ -200,6 +201,38 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   frameCallbacks.clear();
+});
+
+describe("nested measurement surfaces", () => {
+  test("unwraps Morpheus placeholders to the real collapsed surface", () => {
+    render(
+      <Morpheus
+        anchor={MorphAnchor.TopMiddle}
+        expanded={false}
+        collapsedContent={<button type="button">Open parent</button>}
+        expandedContent={
+          <Morpheus
+            anchor={MorphAnchor.TopMiddle}
+            expanded={false}
+            collapsedContent={<section data-real-surface>Nested source</section>}
+            expandedContent={<section>Nested target</section>}
+          />
+        }
+      />,
+    );
+
+    const realSurface = document.querySelector("[data-real-surface]");
+    const placeholder = realSurface?.closest(
+      "[data-morpheus-measurement-placeholder]",
+    );
+    const measurementRoot = placeholder?.parentElement;
+
+    expect(realSurface).toBeInstanceOf(HTMLElement);
+    expect(measurementRoot).toBeInstanceOf(HTMLDivElement);
+    expect(getMeasuredElement(measurementRoot as HTMLDivElement)).toBe(
+      realSurface as HTMLElement,
+    );
+  });
 });
 
 describe("Morpheus SSR", () => {

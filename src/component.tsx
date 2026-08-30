@@ -311,9 +311,12 @@ function MeasurementTreePlaceholder({
   collapsedContent,
 }: Pick<MorphProps, "className" | "collapsedContent">) {
   return (
-    <div className={className}>
+    <div className={className} data-morpheus-measurement-placeholder="">
       <div className="rmorph:relative rmorph:mx-auto rmorph:block rmorph:w-fit rmorph:align-top">
-        <div className="rmorph:inline-block rmorph:align-top">
+        <div
+          className="rmorph:inline-block rmorph:align-top"
+          data-morpheus-measurement-content=""
+        >
           {collapsedContent}
         </div>
       </div>
