@@ -30,8 +30,9 @@ npm i react-morpheus cuelume
 yarn add react-morpheus cuelume
 ```
 
-Cuelume is a peer dependency that provides the optional synthesized sound
-palette. No audio files are bundled.
+[Cuelume](https://github.com/Danilaa1/cuelume) is a required peer dependency;
+sound playback remains opt-in. It synthesizes cues with the Web Audio API, so
+React Morpheus does not bundle audio files.
 
 ## Usage
 
@@ -88,6 +89,31 @@ the source component's own click handler. Overlay clicks call `onClose`; update
 your controlled state there. Use `beforeClose` and `afterClose` for work that
 should run around the closing animation.
 
+## Sounds
+
+Use `openSound` and `closeSound` to add Cuelume cues to the controlled state
+transition. React Morpheus calls Cuelume directly; you do not need to call
+`bind()` or `play()` yourself.
+
+```tsx
+<Morpheus
+  expanded={expanded}
+  openSound="bloom"
+  closeSound="droplet"
+  // ...the remaining props
+/>
+```
+
+Each configured cue plays once when `expanded` changes. The initial render is
+silent, including when `expanded` is initially `true`. Omit either prop to keep
+that direction silent.
+
+Both props accept Cuelume's `SoundName` values:
+
+`arrival`, `bloom`, `chime`, `droplet`, `error`, `loading`, `page`, `press`,
+`pulse`, `ready`, `release`, `scan`, `sparkle`, `success`, `tick`, `toggle`, and
+`whisper`.
+
 ## Props
 
 | Prop | Type | Required | Notes |
@@ -110,10 +136,6 @@ should run around the closing animation.
 | `overlayBlur` | `number` | Optional | Backdrop blur in pixels. |
 | `overlayZIndex` | `number` | Optional | Stacking level for the expanded surface. Defaults to `1000`; the overlay renders one layer below it. |
 | `spring` | `Transition` | Optional | Framer Motion transition. Pass your own transition or use `morphSpringPresets`. |
-
-Sound is opt-in. Both props accept any Cuelume sound name, including `bloom`,
-`droplet`, `toggle`, `release`, and `whisper`. Omitting a prop keeps that
-transition silent.
 
 ## Pitfalls
 
