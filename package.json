@@ -1,6 +1,6 @@
 {
   "name": "react-morpheus",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "A controlled React component for morphing one UI surface into another.",
   "keywords": [
     "react",
