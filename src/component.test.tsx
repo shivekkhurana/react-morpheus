@@ -8,7 +8,7 @@ import {
   test,
 } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { createElement, forwardRef } from "react";
+import { createElement, forwardRef, useLayoutEffect, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 
 const playSound = mock();
@@ -296,6 +296,44 @@ describe("Morpheus portal lifecycle", () => {
     result.setExpanded(false);
     expect(playSound).toHaveBeenLastCalledWith("droplet");
     expect(playSound).toHaveBeenCalledTimes(2);
+  });
+
+  test("plays the opening sound during the user-initiated commit", () => {
+    const commitEvents: string[] = [];
+    playSound.mockImplementation(() => commitEvents.push("sound"));
+
+    function SoundTimingHarness() {
+      const [expanded, setExpanded] = useState(false);
+
+      useLayoutEffect(() => {
+        if (expanded) {
+          commitEvents.push("parent layout effect");
+        }
+      }, [expanded]);
+
+      return (
+        <Morpheus
+          anchor={MorphAnchor.TopMiddle}
+          expanded={expanded}
+          openSound="bloom"
+          collapsedContent={
+            <button type="button" onClick={() => setExpanded(true)}>
+              Open
+            </button>
+          }
+          expandedContent={<section>Target</section>}
+        />
+      );
+    }
+
+    render(<SoundTimingHarness />);
+    fireEvent.click(
+      document.querySelector<HTMLButtonElement>(
+        "[data-morpheus-inline-source] button",
+      )!,
+    );
+
+    expect(commitEvents).toEqual(["sound", "parent layout effect"]);
   });
 
   test("does not play sounds when sound props are omitted", () => {

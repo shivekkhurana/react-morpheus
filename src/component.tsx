@@ -399,7 +399,8 @@ function MorpheusRoot({
   openSoundRef.current = openSound;
   closeSoundRef.current = closeSound;
 
-  useEffect(() => {
+  // Keep the first cue in the user-initiated commit so Web Audio can unlock.
+  useLayoutEffect(() => {
     if (previousSoundExpandedRef.current === expanded) {
       return;
     }
