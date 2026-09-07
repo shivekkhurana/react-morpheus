@@ -1820,6 +1820,71 @@
         );
       }
 
+      function SoundEffectsMorpheusDemo() {
+        const [expanded, setExpanded] = useState(false);
+
+        return h(
+          Section,
+          {
+            title: "Issue #4: Sound Effects",
+            subtitle:
+              "The first open plays Cuelume's bloom cue. The close button and overlay play the droplet cue.",
+          },
+          h(
+            "div",
+            { className: "demo-stage", style: { minHeight: 288 } },
+            h(Morpheus, {
+              anchor: MorphAnchor.TopMiddle,
+              expanded,
+              onClose: () => setExpanded(false),
+              openSound: "bloom",
+              closeSound: "droplet",
+              spring: morphSpringPresets.smooth,
+              collapsedContent: h(
+                Button,
+                { onClick: () => setExpanded(true) },
+                icon("bell", "inline-icon"),
+                "Open with bloom",
+              ),
+              expandedContent: h(
+                "section",
+                { className: "frame panel" },
+                h(
+                  "div",
+                  { className: "row" },
+                  h(
+                    "div",
+                    null,
+                    h("p", { className: "panel-title" }, "Sound enabled"),
+                    h(
+                      "p",
+                      { className: "panel-copy" },
+                      "You should hear a different cue in each direction.",
+                    ),
+                  ),
+                  icon("bell"),
+                ),
+                h(
+                  "div",
+                  { className: "data-pill-row", style: { marginTop: 20 } },
+                  pill("open: bloom"),
+                  pill("close: droplet"),
+                ),
+                h(
+                  Button,
+                  {
+                    onClick: () => setExpanded(false),
+                    style: { marginTop: 24 },
+                  },
+                  "Close with droplet",
+                  icon("chevron-up", "inline-icon"),
+                ),
+              ),
+            }),
+          ),
+        );
+      }
+
       function IssueThreeMorpheusDemo() {
         const [expanded, setExpanded] = useState(false);
         const open = () => setExpanded(true);
@@ -2434,6 +2499,7 @@
             ),
           ),
           h(DynamicTargetMorpheusDemo),
+          h(SoundEffectsMorpheusDemo),
           h(SignupWizardMorpheusDemo),
           h(IssueThreeMorpheusDemo),
           h(ResponsiveMorpheusDemo),
